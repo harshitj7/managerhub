@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+<meta name="theme-color" content="#0a7cff"/>
+<title>Manager Hub · Own your team · Be the Change · Lead with Purpose</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#004B93;
+    --primary-bright:#0a7cff;
+    --primary-soft:#e6f1ff;
+    --accent:#E32934;
+    --accent-soft:#ffe5e7;
+    --gold:#ffc93c;
+    --gold-soft:#fff4d4;
+    --green:#22c55e;
+    --green-soft:#dcfce7;
+    --sky-top:#a8d8ff;
+    --sky-bot:#e8f4ff;
+    --text:#1a2540;
+    --text-soft:#5a6a8a;
+    --shadow:0 4px 14px rgba(0,75,147,0.12);
+    --shadow-lg:0 8px 24px rgba(0,75,147,0.18);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
+  html,body{
+    height:100%;overflow:hidden;
+    background:var(--sky-top);
+    color:var(--text);
+    font-family:'Nunito',sans-serif;
+    touch-action:none;
+  }
+  body{display:flex;align-items:center;justify-content:center}
+
+  #app{
+    position:relative;
+    width:100%;max-width:560px;
+    height:100vh;height:100dvh;max-height:1000px;
+    overflow:hidden;
+    background:#fff;
+    box-shadow:0 0 40px rgba(0,75,147,0.15);
+  }
+
+  #game{
+    position:absolute;inset:0;width:100%;height:100%;display:block;
+    background:linear-gradient(to bottom, var(--sky-top) 0%, var(--sky-bot) 50%, #f0f8ff 100%);
+  }
+
+  /* ============ HUD ============ */
+  .hud{
+    position:absolute;top:0;left:0;right:0;
+    padding:14px 14px 0;
+    padding-top:max(14px, env(safe-area-inset-top));
+    display:flex;justify-content:space-between;align-items:flex-start;gap:8px;
+    z-index:10;pointer-events:none;
+  }
+  .hud-pill{
+    background:rgba(255,255,255,0.95);
+    border:2px solid var(--primary-soft);
+    padding:8px 14px;border-radius:18px;
+    display:flex;align-items:center;gap:8px;
+    box-shadow:var(--shadow);
+  }
+  .hud-pill .lbl{
+    font-family:'Fredoka',sans-serif;font-size:10px;letter-spacing:1px;
+    color:var(--text-soft);text-transform:uppercase;font-weight:600;
+  }
+  .hud-pill .val{
+    font-family:'Nunito',sans-serif;font-weight:800;font-size:18px;
+    color:var(--primary);line-height:1;
+  }
+  .hud-pill.red{border-color:var(--accent-soft)}
+  .hud-pill.red .val{color:var(--accent)}
+
+  .pause-btn{
+    position:absolute;top:14px;top:max(14px, env(safe-area-inset-top));
+    left:50%;transform:translateX(-50%);
+    width:36px;height:36px;border-radius:50%;
+    background:#fff;border:2px solid var(--primary-soft);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:var(--shadow);
+    font-size:14px;color:var(--primary);
+    cursor:pointer;z-index:10;
+    font-family:'Nunito',sans-serif;font-weight:800;
+  }
+  .pause-btn:active{transform:translateX(-50%) scale(0.94)}
+
+  /* Process strip */
+  .process-strip{
+    position:absolute;top:64px;top:calc(64px + env(safe-area-inset-top));
+    left:50%;transform:translateX(-50%);
+    background:#fff;
+    padding:6px 16px;border-radius:20px;
+    box-shadow:var(--shadow);
+    border:2px solid var(--gold);
+    z-index:10;pointer-events:none;
+    display:flex;align-items:center;gap:8px;
+    white-space:nowrap;
+  }
+  .process-strip .pname{
+    font-family:'Fredoka',sans-serif;font-weight:700;font-size:13px;
+    color:var(--primary);letter-spacing:0.5px;
+  }
+  .process-strip .pstep{
+    font-size:11px;color:var(--text-soft);font-weight:700;
+  }
+  .process-strip .divider{
+    width:2px;height:14px;background:var(--gold);border-radius:2px;
+  }
+
+  /* Question banner */
+  .question-banner{
+    position:absolute;top:110px;top:calc(110px + env(safe-area-inset-top));
+    left:50%;transform:translateX(-50%) translateY(-30px);
+    width:94%;max-width:480px;
+    padding:14px 16px;
+    background:#fff;
+    border:3px solid var(--primary-bright);
+    border-radius:20px;
+    text-align:center;
+    box-shadow:var(--shadow-lg);
+    z-index:15;
+    opacity:0;pointer-events:none;
+    transition:transform 0.4s cubic-bezier(.34,1.56,.64,1), opacity 0.3s;
+  }
+  .question-banner.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .question-banner .qlabel{
+    font-family:'Fredoka',sans-serif;font-size:10px;letter-spacing:2px;
+    color:var(--accent);font-weight:700;text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  .question-banner .qtext{
+    font-family:'Nunito',sans-serif;font-size:15px;line-height:1.35;
+    color:var(--text);font-weight:800;
+  }
+  .question-banner .qhint{
+    font-size:11px;color:var(--text-soft);margin-top:8px;
+    font-weight:700;
+  }
+  .question-banner .qhint span{color:var(--primary-bright);font-weight:800}
+
+  /* Touch zones */
+  .touch-zones{
+    position:absolute;inset:0;display:flex;z-index:5;
+  }
+  .tz{flex:1;cursor:pointer;position:relative}
+
+  .ripple{
+    position:absolute;border-radius:50%;
+    background:rgba(10,124,255,0.25);
+    pointer-events:none;
+    animation:rippleAnim 0.6s ease-out forwards;
+  }
+  @keyframes rippleAnim{
+    from{transform:scale(0);opacity:1}
+    to{transform:scale(3);opacity:0}
+  }
+
+  /* Flash */
+  .flash{
+    position:absolute;inset:0;pointer-events:none;z-index:20;
+    opacity:0;transition:opacity 0.2s;
+  }
+  .flash.green{background:radial-gradient(ellipse at center, rgba(34,197,94,0.3), transparent 70%);opacity:1}
+  .flash.red{background:radial-gradient(ellipse at center, rgba(255,71,87,0.35), transparent 70%);opacity:1}
+
+  /* Toast */
+  .toast{
+    position:absolute;
+    top:200px;top:calc(200px + env(safe-area-inset-top));
+    left:50%;transform:translateX(-50%);
+    padding:12px 16px;background:#fff;
+    border:2px solid var(--primary-bright);
+    border-radius:18px;
+    font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;
+    color:var(--text);z-index:25;
+    opacity:0;transition:opacity .3s, transform .3s;
+    box-shadow:var(--shadow-lg);
+    pointer-events:none;
+    max-width:94%;text-align:center;line-height:1.4;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+  .toast.gold{border-color:var(--gold);background:var(--gold-soft);color:#92400e}
+  .toast.red{border-color:var(--accent);background:var(--accent-soft);color:#991b1b}
+  .toast.green{border-color:var(--green);background:var(--green-soft);color:#166534}
+
+  /* Action hint icons at bottom — show swipe up/down hints */
+  .action-hints{
+    position:absolute;bottom:14px;
+    bottom:max(14px, env(safe-area-inset-bottom));
+    left:50%;transform:translateX(-50%);
+    display:flex;gap:8px;z-index:8;
+    pointer-events:none;
+  }
+  .action-hint{
+    background:rgba(255,255,255,0.9);
+    padding:6px 10px;border-radius:14px;
+    font-family:'Fredoka',sans-serif;font-weight:600;font-size:11px;
+    color:var(--primary);
+    box-shadow:var(--shadow);
+    display:flex;align-items:center;gap:4px;
+  }
+  .action-hint .ar{font-size:14px;color:var(--accent);font-weight:800}
+
+  /* Screens */
+  .screen{
+    position:absolute;inset:0;z-index:100;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:24px 20px;text-align:center;
+    background:linear-gradient(to bottom, var(--sky-top) 0%, #fff 100%);
+    overflow-y:auto;
+  }
+  .screen.hide{display:none}
+  .badge-top{
+    font-family:'Fredoka',sans-serif;font-size:10px;letter-spacing:2px;
+    color:var(--accent);font-weight:700;
+    text-transform:uppercase;margin-bottom:10px;
+    background:#fff;padding:6px 14px;border-radius:20px;
+    box-shadow:var(--shadow);
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .badge-top .dot{
+    width:8px;height:8px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 0 3px rgba(227,41,52,0.2);
+  }
+  .title{
+    font-family:'Fredoka',sans-serif;font-weight:700;
+    font-size:clamp(36px, 10vw, 54px);letter-spacing:1px;line-height:1;
+    color:var(--primary);
+    margin-bottom:4px;
+    text-shadow:3px 3px 0 rgba(227,41,52,0.15);
+  }
+  .title .accent{color:var(--accent)}
+  .subtitle{
+    font-family:'Nunito',sans-serif;font-size:14px;color:var(--text-soft);
+    font-weight:700;margin-bottom:14px;
+  }
+
+  /* Hero canvas where the manager character appears in intro */
+  .hero-canvas{
+    width:200px;height:200px;margin:4px auto 12px;position:relative;
+  }
+  .hero-canvas canvas{width:100%;height:100%;display:block}
+
+  .how-box{
+    width:100%;max-width:360px;
+    background:#fff;
+    border:2px solid var(--primary-soft);
+    border-radius:18px;padding:12px;
+    margin-bottom:16px;
+    box-shadow:var(--shadow);
+  }
+  .how-row{
+    display:flex;align-items:center;gap:10px;
+    padding:6px 4px;text-align:left;
+    border-bottom:1px solid var(--primary-soft);
+  }
+  .how-row:last-child{border-bottom:none}
+  .how-icon{
+    width:34px;height:34px;flex-shrink:0;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:16px;font-weight:800;
+    background:var(--primary-soft);color:var(--primary);
+  }
+  .how-icon.gold{background:var(--gold-soft);color:#d97706}
+  .how-icon.red{background:var(--accent-soft);color:var(--accent)}
+  .how-icon.green{background:var(--green-soft);color:var(--green)}
+  .how-text{font-size:13px;line-height:1.35;color:var(--text);font-weight:700}
+  .how-text strong{color:var(--primary);font-weight:800}
+
+  .big-btn{
+    padding:16px 48px;
+    font-family:'Fredoka',sans-serif;font-size:17px;letter-spacing:2px;font-weight:700;
+    background:linear-gradient(135deg, var(--accent), #ff4757);
+    color:#fff;border:none;border-radius:50px;cursor:pointer;
+    box-shadow:0 6px 20px rgba(227,41,52,0.4);
+    transition:transform .2s, box-shadow .2s;
+    text-transform:uppercase;
+  }
+  .big-btn:active{transform:translateY(2px);box-shadow:0 3px 12px rgba(227,41,52,0.4)}
+  .big-btn.blue{
+    background:linear-gradient(135deg, var(--primary), var(--primary-bright));
+    box-shadow:0 6px 20px rgba(10,124,255,0.4);
+  }
+  .big-btn:disabled{opacity:0.4;cursor:not-allowed}
+
+  .controls-hint{
+    margin-top:14px;font-size:12px;color:var(--text-soft);font-weight:700;
+    background:#fff;padding:10px 18px;border-radius:20px;
+    box-shadow:var(--shadow);
+    line-height:1.5;
+  }
+  .controls-hint .k{display:inline-block;padding:2px 8px;background:var(--primary-soft);border-radius:6px;color:var(--primary);font-weight:800;margin:0 2px}
+
+  /* Speech bubble for intro */
+  .speech-bubble{
+    position:relative;
+    background:#fff;
+    border:3px solid var(--primary-bright);
+    border-radius:20px;
+    padding:12px 18px;
+    margin:0 auto 14px;
+    max-width:300px;
+    font-family:'Fredoka',sans-serif;font-weight:600;font-size:15px;
+    color:var(--primary);
+    box-shadow:var(--shadow);
+    opacity:0;transform:scale(0.8) translateY(-10px);
+    transition:opacity .4s, transform .4s cubic-bezier(.34,1.56,.64,1);
+  }
+  .speech-bubble.show{opacity:1;transform:scale(1) translateY(0)}
+  .speech-bubble::after{
+    content:"";
+    position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);
+    width:0;height:0;
+    border-left:10px solid transparent;border-right:10px solid transparent;
+    border-top:12px solid var(--primary-bright);
+  }
+  .speech-bubble::before{
+    content:"";
+    position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);
+    width:0;height:0;
+    border-left:7px solid transparent;border-right:7px solid transparent;
+    border-top:9px solid #fff;
+    z-index:1;
+  }
+
+  /* Game over */
+  .go-stats{
+    display:flex;gap:10px;margin:14px 0 18px;
+    width:100%;max-width:360px;justify-content:center;
+  }
+  .go-stat{
+    background:#fff;flex:1;
+    border:2px solid var(--primary-soft);
+    border-radius:16px;padding:12px 6px;
+    box-shadow:var(--shadow);
+  }
+  .go-stat .v{
+    font-family:'Fredoka',sans-serif;font-size:26px;color:var(--accent);font-weight:700;
+    line-height:1;
+  }
+  .go-stat.blue .v{color:var(--primary)}
+  .go-stat.gold .v{color:#d97706}
+  .go-stat .l{font-size:9px;color:var(--text-soft);letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-top:4px}
+
+  .tip{
+    max-width:360px;font-size:13px;color:var(--text);
+    margin-bottom:16px;line-height:1.5;font-weight:600;
+    background:#fff;padding:12px 16px;border-radius:14px;
+    border-left:4px solid var(--gold);
+    box-shadow:var(--shadow);text-align:left;
+  }
+  .tip strong{color:var(--primary);font-weight:800}
+
+  .screen.pause{background:rgba(255,255,255,0.95);backdrop-filter:blur(10px)}
+
+  @media (max-height:700px){
+    .hero-canvas{width:160px;height:160px;margin:4px auto 8px}
+    .how-box{padding:10px}
+    .how-row{padding:5px 2px}
+    .title{font-size:34px}
+    .how-text{font-size:12px}
+    .speech-bubble{font-size:13px;padding:10px 14px}
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <canvas id="game"></canvas>
+
+  <!-- HUD -->
+  <div class="hud">
+    <div class="hud-pill">
+      <span class="lbl">Score</span>
+      <span class="val" id="hudScore">0</span>
+    </div>
+    <div class="hud-pill red">
+      <span class="lbl">Lives</span>
+      <span class="val" id="hudLives">❤❤❤</span>
+    </div>
+  </div>
+  <button class="pause-btn" id="pauseBtn" onclick="togglePause()">II</button>
+
+  <div class="process-strip">
+    <span class="pname">Manager Hub</span>
+    <span class="divider"></span>
+    <span class="pstep" id="tagline">Own your team</span>
+  </div>
+
+  <div class="question-banner" id="qBanner">
+    <div class="qlabel">◂ Choose Wisely ▸</div>
+    <div class="qtext" id="qText">Question here</div>
+    <div class="qhint">Swipe <span>LEFT</span> or <span>RIGHT</span></div>
+  </div>
+
+  <!-- Touch zones for lane switching -->
+  <div class="touch-zones">
+    <div class="tz" data-lane="0"></div>
+    <div class="tz" data-lane="1"></div>
+    <div class="tz" data-lane="2"></div>
+  </div>
+
+  <div class="flash" id="flash"></div>
+  <div class="toast" id="toast"></div>
+
+  <!-- Bottom hints -->
+  <div class="action-hints" id="actionHints">
+    <div class="action-hint"><span class="ar">↑</span>Jump</div>
+    <div class="action-hint"><span class="ar">↓</span>Slide</div>
+    <div class="action-hint"><span class="ar">↔</span>Lane</div>
+  </div>
+
+  <!-- START SCREEN with hero animation -->
+  <div class="screen" id="startScreen">
+    <div class="badge-top"><span class="dot"></span>Own your team · Be the Change · Lead with Purpose</div>
+    <h1 class="title">MANAGER <span class="accent">HUB</span></h1>
+    <div class="subtitle" id="startTagline">Own your team</div>
+
+    <div class="speech-bubble" id="speechBubble">Come, let's manage the team!</div>
+    <div class="hero-canvas"><canvas id="heroCanvas" width="200" height="200"></canvas></div>
+
+    <div class="how-box">
+      <div class="how-row">
+        <div class="how-icon gold">★</div>
+        <div class="how-text">Collect <strong>gold coins</strong> — process steps</div>
+      </div>
+      <div class="how-row">
+        <div class="how-icon">?</div>
+        <div class="how-text">At a question, <strong>swipe left or right</strong></div>
+      </div>
+      <div class="how-row">
+        <div class="how-icon red">!</div>
+        <div class="how-text">Swipe <strong>up to jump</strong>, <strong>down to slide</strong></div>
+      </div>
+    </div>
+    <button class="big-btn" id="playBtn" onclick="startGame()">PLAY ▶</button>
+    <div class="controls-hint">
+      <span class="k">↑</span><span class="k">↓</span><span class="k">←</span><span class="k">→</span> or swipe in any direction
+    </div>
+  </div>
+
+  <!-- GAME OVER -->
+  <div class="screen hide" id="gameOver">
+    <div class="badge-top"><span class="dot"></span><span id="goBadgeText">Run Complete</span></div>
+    <h1 class="title" id="goTitle" style="font-size:36px;margin-top:8px">Good Run!</h1>
+    <div class="subtitle" id="goSub">Here's how you did</div>
+    <div class="go-stats">
+      <div class="go-stat gold"><div class="v" id="goDist">0</div><div class="l">Meters</div></div>
+      <div class="go-stat blue"><div class="v" id="goProc">0</div><div class="l">Processes</div></div>
+      <div class="go-stat"><div class="v" id="goScore">0</div><div class="l">Score</div></div>
+    </div>
+    <div class="tip" id="goTip"></div>
+    <button class="big-btn" onclick="restartGame()">PLAY AGAIN ↻</button>
+  </div>
+
+  <!-- PAUSE -->
+  <div class="screen pause hide" id="pauseScreen">
+    <div class="badge-top"><span class="dot"></span>Paused</div>
+    <h1 class="title" style="font-size:70px">II</h1>
+    <button class="big-btn blue" onclick="togglePause()">RESUME ▶</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   MANAGER RUN — Sourced strictly from Manager Hub India playbook
+   Features: jump, slide, lane switch; manager character with cape;
+   slowly approaching question signs.
+   ========================================================================= */
+
+const PROCESSES = [
+  {name:"HIRE", color:"#E32934", steps:[
+    "Confirm position ID with HRBP",
+    "Raise request in myServices",
+    "Track candidates in iCIMS",
+    "Submit interview feedback in 24h",
+    "Request offer via Total Rewards",
+    "Provision myIDM access bundle"
+  ]},
+  {name:"ONBOARD", color:"#0a7cff", steps:[
+    "Raise myIDM access 3 days before DOJ",
+    "Assign a buddy for 30 days",
+    "Prep laptop, desk, access card",
+    "Confirm mandatory courses on myLearning",
+    "Submit Tax declaration in myPay",
+    "Schedule 30-60-90 check-ins"
+  ]},
+  {name:"MANAGE", color:"#22c55e", steps:[
+    "Review myPay leaves every Monday",
+    "Approve Concur expenses in 48h",
+    "Action JE before 19-day expiry",
+    "Submit transfers by 15th of month",
+    "Update bank details in myPay AND myHR",
+    "Plan coverage for leaves of absence"
+  ]},
+  {name:"PERFORMANCE", color:"#d97706", steps:[
+    "Cascade objectives in myP&D by Feb",
+    "Share ACE Worksheet a week prior",
+    "Run mid-year 1:1 (45 min minimum)",
+    "Write Manager Summary Comments in PDR",
+    "Verify all reports in PRT Tool",
+    "Check unconscious bias QRC"
+  ]},
+  {name:"DEVELOP", color:"#7c3aed", steps:[
+    "Hold quarterly development chats",
+    "Update talent card in myP&D",
+    "Post stretch on Opportunity Marketplace",
+    "Align promotion case with HRBP",
+    "Nominate to LeAD via HRBP",
+    "Encourage internal mobility"
+  ]},
+  {name:"ENGAGE", color:"#06b6d4", steps:[
+    "Send Smiles recognition weekly",
+    "Nominate for Quarterly Awards",
+    "Communicate OHS purpose to team",
+    "Co-create OHS action plan",
+    "Review actions at every team meeting",
+    "Celebrate wins publicly"
+  ]},
+  {name:"EXIT", color:"#dc2626", steps:[
+    "Confirm resignation in myServices in 2 days",
+    "Notify IT of last working day",
+    "Revoke myIDM on or before last day",
+    "Collect laptop, mobile, access card",
+    "Initiate F&F via Allsec",
+    "Conduct exit interview"
+  ]}
+];
+
+/* ============= QUESTIONS — strictly from Manager Hub playbook =============
+   Tools first, then Hiring, JE, Development, In-Role Promotion,
+   Internal Movement, In-Level Pay Change, Smiles Recognition.
+*/
+const QUESTIONS = [
+  // ============================================================
+  // PRIORITY 1 — TOOLS (which tool for what)
+  // ============================================================
+  {p:1, q:"Which tool tracks the candidate pipeline?",
+   c:"iCIMS", w:"myPay",
+   fb:"iCIMS is the global Applicant Tracking System — pipeline, panels & offers."},
+  {p:1, q:"Where do you raise a Hire Someone request?",
+   c:"myServices", w:"iCIMS",
+   fb:"Raise it in myServices under 'Manage My Team' → 'Hire Someone'."},
+  {p:1, q:"Where do you submit interview feedback?",
+   c:"iCIMS", w:"Email",
+   fb:"Feedback MUST be submitted in iCIMS. Email alone is not accepted."},
+  {p:1, q:"Which tool is used for Job Evaluations?",
+   c:"myServices", w:"iCIMS",
+   fb:"JE requests are raised in myServices → 'Evaluate a Job / Job Level'."},
+  {p:1, q:"Which tool runs annual merit & bonus (Focal Point)?",
+   c:"PRT Tool (Beqom)", w:"myServices",
+   fb:"PRT Tool, powered by Beqom, runs the Focal Point cycle for merit & bonus."},
+  {p:1, q:"Which platform is used for peer recognition?",
+   c:"Smiles (Workhuman)", w:"iCIMS",
+   fb:"Smiles, powered by Workhuman, is the recognition platform."},
+  {p:1, q:"Where do you raise system access for a new joiner?",
+   c:"myIDM", w:"Degreed",
+   fb:"myIDM is the access management portal — bundle ALL tools in one request."},
+  {p:1, q:"Where do you view the org chart & talent info?",
+   c:"myHR (SuccessFactors)", w:"Smiles",
+   fb:"myHR via the SuccessFactors Org Chart shows reporting lines & talent portlets."},
+  {p:1, q:"Where do you raise a Compensation Offer request?",
+   c:"myServices", w:"iCIMS",
+   fb:"In myServices → 'Manage My Team' → 'Request a Compensation Offer'."},
+  {p:1, q:"Where do you post a stretch project?",
+   c:"Opportunity Marketplace (myDevelopment)", w:"Smiles",
+   fb:"Opportunity Marketplace in myDevelopment is where stretch projects are posted globally."},
+  {p:1, q:"Which tool is the ACE Worksheet on?",
+   c:"ACE Worksheet Portal", w:"myPay",
+   fb:"The ACE Worksheet has its own portal — for career conversations."},
+  {p:1, q:"Where do you raise an In-Role Promotion request?",
+   c:"myServices", w:"PRT Tool",
+   fb:"myServices → 'Request an In-Role Promotion'. It triggers a formal JE."},
+  {p:1, q:"Which tool nominates someone for LeAD?",
+   c:"Via HRBP (with sector review)", w:"Self-nominate on Degreed",
+   fb:"LeAD nominations go through HRBP and sector leadership review."},
+  {p:1, q:"Which tool tracks new-joiner mandatory courses?",
+   c:"myLearning", w:"PRT Tool",
+   fb:"myLearning hosts and tracks all mandatory onboarding courses."},
+  {p:1, q:"Where do you raise an Internal Movement / transfer?",
+   c:"myServices → 'Submit Job Information Changes'", w:"Smiles",
+   fb:"Internal moves are raised in myServices under 'Submit Job Information Changes'."},
+
+  // ============================================================
+  // PRIORITY 2 — HIRING
+  // ============================================================
+  {p:2, q:"For a backfill, what MUST be confirmed first?",
+   c:"Resignation in myHR", w:"Candidate's notice period",
+   fb:"Do NOT raise a replacement before resignation is confirmed in myHR."},
+  {p:2, q:"Interview feedback in iCIMS must be submitted within?",
+   c:"24 hours of interview", w:"1 week",
+   fb:"Feedback in iCIMS is MANDATORY within 24 hours. Delay = hiring delay."},
+  {p:2, q:"Email-only feedback for an interview is?",
+   c:"Not accepted", w:"Accepted",
+   fb:"Email-only feedback is NOT accepted — feedback must be in iCIMS."},
+  {p:2, q:"For a brand-new role, what must happen first?",
+   c:"Headcount approval + JE", w:"Post directly on iCIMS",
+   fb:"Headcount must be approved AND a Job Evaluation completed before raising a New Position hire."},
+  {p:2, q:"Are verbal headcount approvals enough?",
+   c:"No, formal needed", w:"Yes",
+   fb:"Verbal approvals are NOT sufficient. Formal documented approval is required."},
+  {p:2, q:"Backfill vs New Position — when is JE NOT needed?",
+   c:"Like-for-like backfill (no scope change)", w:"Always needed",
+   fb:"Like-for-like replacement of an existing levelled role with no scope change doesn't need a fresh JE."},
+  {p:2, q:"Typical TA turnaround for offer letter generation?",
+   c:"2–3 business days", w:"Same day",
+   fb:"Total Rewards typically generates the offer letter in 2–3 business days."},
+  {p:2, q:"Can you verbally commit a compensation figure before ICC TR approval?",
+   c:"Never — legal risk", w:"Yes, if confident",
+   fb:"Verbal commitments create legal risk. Align with ICC Total Rewards FIRST."},
+  {p:2, q:"For an internal move, internal applicants must meet?",
+   c:"Eligibility criteria", w:"No criteria",
+   fb:"Minimum tenure, no PIPs, ≤2 active applications, target ≤2 levels higher."},
+  {p:2, q:"Can you onboard someone before BGV clears?",
+   c:"No, wait", w:"Yes, proceed",
+   fb:"BGV clearance is mandatory before Day 1."},
+
+  // ============================================================
+  // PRIORITY 2 — JOB EVALUATION
+  // ============================================================
+  {p:2, q:"How long before a JE draft auto-expires?",
+   c:"19 days", w:"30 days",
+   fb:"JE drafts auto-expire after 19 days if not submitted."},
+  {p:2, q:"Typical JE turnaround once submitted?",
+   c:"2–3 weeks", w:"Same day",
+   fb:"Total Rewards typically assigns the job level in 2–3 weeks."},
+  {p:2, q:"Is JE required for an in-role promotion?",
+   c:"Yes, mandatory", w:"No",
+   fb:"Any in-role promotion is a JE re-evaluation. It's the validation step."},
+  {p:2, q:"Is JE required for an annual merit increase?",
+   c:"No — handled via PRT", w:"Yes",
+   fb:"Merit increases run via PRT/Focal Point — no JE needed."},
+  {p:2, q:"Is JE required for In-Level Pay Change?",
+   c:"No", w:"Yes",
+   fb:"In-Level Pay Change does NOT need a JE — see In-Level Pay Change."},
+  {p:2, q:"Is JE required for a like-for-like backfill?",
+   c:"No (if no scope change)", w:"Yes always",
+   fb:"Like-for-like backfill of an existing levelled role doesn't need a JE."},
+  {p:2, q:"What makes a JE assessment go faster?",
+   c:"Strong evidence-based accountabilities", w:"Brief vague description",
+   fb:"Vague accountabilities lead to longer assessment times and possible rejection."},
+
+  // ============================================================
+  // PRIORITY 3 — DEVELOPMENT
+  // ============================================================
+  {p:3, q:"Recommended cadence for development conversations?",
+   c:"Quarterly minimum", w:"Once a year",
+   fb:"Hold development conversations at least quarterly — separate from performance check-ins."},
+  {p:3, q:"Should development conversations be combined with performance reviews?",
+   c:"No, keep separate", w:"Yes, combine them",
+   fb:"Keep development conversations SEPARATE from performance — they have different purposes."},
+  {p:3, q:"In a development conversation, you should?",
+   c:"Enable, not own", w:"Own the plan",
+   fb:"Your role is to enable. Encourage the employee to drive their own development."},
+  {p:3, q:"Where should agreed development actions be documented?",
+   c:"myP&D development plan", w:"On paper only",
+   fb:"Document in the employee's myP&D plan so actions are tracked, not lost."},
+  {p:3, q:"How often should talent cards be updated?",
+   c:"Quarterly", w:"Once at hire",
+   fb:"Encourage quarterly updates. Stale talent cards = invisible in succession planning."},
+  {p:3, q:"Who owns most talent card portlets?",
+   c:"The employee", w:"The manager",
+   fb:"The employee owns most portlets (career history, achievements, aspirations). Your role is to encourage & review."},
+  {p:3, q:"Can you update a team member's talent card on their behalf?",
+   c:"No — they own it", w:"Yes",
+   fb:"The employee owns their portlets. Encourage them to update — don't do it for them."},
+  {p:3, q:"What does ACE in ACE Worksheet stand for?",
+   c:"Aspirations, Capabilities, Experiences", w:"Achieve, Compete, Excel",
+   fb:"ACE = Aspirations, Capabilities, Experiences. Used for career conversations."},
+  {p:3, q:"How early should the ACE worksheet be shared with the team member?",
+   c:"At least one week before", w:"On the day of meeting",
+   fb:"Share at least one week before so the team member has time to reflect."},
+  {p:3, q:"Is ACE a rating tool?",
+   c:"No — conversation tool", w:"Yes",
+   fb:"ACE is a CONVERSATION tool, not a rating or a commitment device."},
+  {p:3, q:"Typical Opportunity Marketplace project commitment?",
+   c:"≤20% of bandwidth", w:"50%+",
+   fb:"Project commitment should typically not exceed 20% without formal approval."},
+  {p:3, q:"Before a team member commits to a Marketplace project, you should?",
+   c:"Be informed (transparency rule)", w:"Block it",
+   fb:"Discuss BEFORE the team member commits. Transparency rule."},
+
+  // ============================================================
+  // PRIORITY 3 — IN-ROLE PROMOTION
+  // ============================================================
+  {p:3, q:"In-Role Promotion needs growth in?",
+   c:"Volume AND complexity", w:"Just volume",
+   fb:"Both volume AND complexity must have grown materially. 'More work alone' does NOT qualify."},
+  {p:3, q:"Is 'more work' alone enough for In-Role Promotion?",
+   c:"No", w:"Yes",
+   fb:"'More work alone' does NOT qualify. Complexity must also have increased."},
+  {p:3, q:"Is In-Role Promotion meant to reward strong annual performance?",
+   c:"No — use PRT for that", w:"Yes",
+   fb:"In-Role Promotion is for genuine role evolution — NOT to reward performance. Use PRT for that."},
+  {p:3, q:"What happens if In-Role Promotion JE shows no level change?",
+   c:"No promotion occurs", w:"Promotion still happens",
+   fb:"If JE shows no level change, no promotion happens. Set this expectation upfront."},
+  {p:3, q:"Eligibility band for In-Role Promotion in India?",
+   c:"Typically L01–LG3", w:"All levels",
+   fb:"Typically L01–LG3 in India."},
+  {p:3, q:"Before raising In-Role Promotion, you must?",
+   c:"Pre-align with HRBP", w:"Go direct",
+   fb:"Pre-alignment with HRBP is mandatory before raising the request."},
+
+  // ============================================================
+  // PRIORITY 3 — INTERNAL MOVEMENT
+  // ============================================================
+  {p:3, q:"Max levels above current role for internal application?",
+   c:"2 levels", w:"5 levels",
+   fb:"Target role must be no more than 2 levels higher than current."},
+  {p:3, q:"How long are internal roles typically posted before external slate?",
+   c:"5 business days", w:"Same day",
+   fb:"Internal roles are posted for 5 business days — internal applicants get fair first look."},
+  {p:3, q:"Will current manager be told when team member applies internally?",
+   c:"Yes — transparency rule", w:"No, confidential",
+   fb:"The current manager is notified — it's a transparency rule."},
+  {p:3, q:"Can you block a team member from applying internally?",
+   c:"No, never", w:"Yes if needed",
+   fb:"Blocking is against the talent philosophy and is escalated to HRBP if reported."},
+  {p:3, q:"Max active internal applications at one time?",
+   c:"2", w:"Unlimited",
+   fb:"No more than 2 active internal applications at any time."},
+  {p:3, q:"Open PIP — can employee apply internally?",
+   c:"No", w:"Yes",
+   fb:"No open documented performance issues / PIPs allowed for internal applications."},
+  {p:3, q:"Minimum tenure in current role to apply internally?",
+   c:"12–18 months (level-dependent)", w:"3 months",
+   fb:"Minimum 12–18 months depending on level."},
+  {p:3, q:"For a transfer, who must complete actions?",
+   c:"Both sending & receiving managers", w:"Only sending",
+   fb:"BOTH sending and receiving managers must act. Transfer stalls if either is missed."},
+  {p:3, q:"Transfer payroll cutoff date each month?",
+   c:"15th", w:"Month-end",
+   fb:"15th is the HARD cutoff. After that, transfer effects next month."},
+  {p:3, q:"Does the receiving manager need to update myIDM access?",
+   c:"Yes", w:"No",
+   fb:"Yes — raise fresh myIDM access on the effective date."},
+
+  // ============================================================
+  // PRIORITY 3 — IN-LEVEL PAY CHANGE
+  // ============================================================
+  {p:3, q:"Minimum scope increase for In-Level Pay Change?",
+   c:"At least 30% permanent", w:"Any increase",
+   fb:"30% threshold is a HARD rule. Below this, the request is rejected."},
+  {p:3, q:"Must the responsibility increase be permanent or temporary?",
+   c:"Permanent only", w:"Either is fine",
+   fb:"The increase must be PERMANENT — not temporary project work."},
+  {p:3, q:"Does the job level change in In-Level Pay Change?",
+   c:"No — same level", w:"Yes",
+   fb:"This is NOT a promotion. The level stays the same; only pay is adjusted."},
+  {p:3, q:"Can In-Level Pay Change reward strong performance?",
+   c:"No — use PRT merit", w:"Yes",
+   fb:"NOT a substitute for performance recognition. Use the annual merit cycle in PRT."},
+  {p:3, q:"Eligibility band for In-Level Pay Change in India?",
+   c:"Typically L01–LG3", w:"All levels",
+   fb:"Typically L01–LG3 in India."},
+  {p:3, q:"In-Level Pay Change submission cutoff for same-month effect?",
+   c:"15th of month", w:"Month-end",
+   fb:"Submit before 15th of the month for same-month payroll effect."},
+  {p:3, q:"Before raising In-Level Pay Change, you must?",
+   c:"Align with HRBP", w:"Go direct",
+   fb:"Pre-alignment with HRBP and a written business case are mandatory."},
+
+  // ============================================================
+  // PRIORITY 4 — SMILES RECOGNITION
+  // ============================================================
+  {p:4, q:"Smiles recognition is powered by?",
+   c:"Workhuman", w:"Beqom",
+   fb:"Smiles is powered by Workhuman."},
+  {p:4, q:"Who is eligible to receive Smiles recognition?",
+   c:"All full-time & part-time employees", w:"Only managers",
+   fb:"All full-time and part-time employees are eligible recipients."},
+  {p:4, q:"Best style for a recognition message?",
+   c:"Specific & timely", w:"Generic 'great job'",
+   fb:"Specific, timely, and frequent. Generic messages have low impact."},
+  {p:4, q:"Can you use Smiles to soften corrective feedback?",
+   c:"No, never", w:"Yes",
+   fb:"Do NOT use Smiles for performance management or to soften corrective feedback."},
+  {p:4, q:"Should the same person get recognized every week?",
+   c:"No, spread it fairly", w:"Yes",
+   fb:"Avoid favouring the same individual. Spread recognition fairly."},
+  {p:4, q:"Smiles recognition types?",
+   c:"Spotlight, Life Event, Milestone", w:"Only Spotlight",
+   fb:"Three types: Spotlight, Life Event, and Milestone recognition."},
+  {p:4, q:"Format for strong Quarterly Award nominations?",
+   c:"STAR (Situation-Task-Action-Result)", w:"Bullet list of duties",
+   fb:"Use STAR format. Vague nominations rarely win."},
+  {p:4, q:"What should a recognition message include?",
+   c:"What they did + the impact", w:"Just 'thanks'",
+   fb:"Mention WHAT they did and the IMPACT it had. That's what makes recognition land."},
+];
+
+// Sort by priority so tools surface first, then hiring/JE, then development & moves, then Smiles
+QUESTIONS.sort((a,b)=>a.p-b.p);
+
+// ---------- CANVAS ----------
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+let W, H;
+
+function resize(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = canvas.getBoundingClientRect();
+  W = rect.width; H = rect.height;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', ()=>setTimeout(resize, 100));
+
+// ---------- STATE ----------
+const state = {
+  running:false,
+  paused:false,
+  lane:1, targetLane:1, laneX:0.5,
+  jumping:false, jumpProgress:0,    // 0..1, peaks at 0.5
+  sliding:false, slideProgress:0,
+  distance:0,
+  speed:1.0,
+  maxSpeed:2.2,
+  score:0,
+  lives:3,
+  procIdx:0,
+  stepIdx:0,
+  processesDone:0,
+  items:[],
+  nextCoinZ:60,
+  nextQuestionZ:200,
+  nextObstacleZ:240,
+  currentQuestion:null,
+  questionIdx:0,       // walk through QUESTIONS in priority order
+  questionResolved:false,
+  awaitingAnswer:false, // when true, game freezes for player to read & answer
+  bestDistance: parseInt(localStorage.getItem('mgrrun_best') || '0'),
+  shake:0,
+  invuln:0
+};
+
+const LANE_X = [0.22, 0.5, 0.78];
+
+function project(z, laneOffset){
+  const horizonY = H * 0.40;
+  const groundY = H * 0.84;
+  const scale = 1 / (1 + z * 0.04);
+  const y = horizonY + (groundY - horizonY) * (1 - z/350);
+  const spread = 1 - scale;
+  const centerX = W * 0.5;
+  const laneCenterX = W * laneOffset;
+  const x = centerX + (laneCenterX - centerX) * (1 - spread*0.85);
+  return {x, y, scale};
+}
+
+// ---------- HUD ----------
+const TAGLINES = ["Own your team", "Be the Change", "Lead with Purpose"];
+let taglineIdx = 0;
+function rotateTagline(){
+  taglineIdx = (taglineIdx + 1) % TAGLINES.length;
+  const el = document.getElementById('tagline');
+  if(el) el.textContent = TAGLINES[taglineIdx];
+  const sEl = document.getElementById('startTagline');
+  if(sEl) sEl.textContent = TAGLINES[taglineIdx];
+}
+setInterval(rotateTagline, 4000);
+
+function updateHUD(){
+  document.getElementById('hudScore').textContent = state.score;
+  document.getElementById('hudLives').textContent = '❤'.repeat(state.lives) || '—';
+}
+
+// ---------- ITEMS ----------
+function spawnCoin(){
+  const proc = PROCESSES[state.procIdx];
+  state.items.push({
+    z:350, lane:Math.floor(Math.random()*3),
+    type:'coin',
+    stepNum:state.stepIdx+1,
+    stepLabel:proc.steps[state.stepIdx],
+    procName:proc.name, procColor:proc.color,
+    collected:false, rotate:0
+  });
+}
+
+function spawnObstacle(){
+  // Two kinds: 'cone' (jump over), 'barrier' (slide under)
+  // Random with bias to cones
+  const kind = Math.random() < 0.6 ? 'cone' : 'barrier';
+  let lane = Math.floor(Math.random()*3);
+  const conflict = state.items.some(it =>
+    it.type==='coin' && Math.abs(it.z - 350) < 80 && it.lane === lane);
+  if(conflict) lane = (lane+1)%3;
+  state.items.push({z:350, lane, type:'obstacle', kind, hit:false});
+}
+
+function spawnQuestionFork(){
+  // Use priority-sorted list, but with some randomization within same priority
+  const q = QUESTIONS[state.questionIdx % QUESTIONS.length];
+  state.questionIdx++;
+  const correctOnLeft = Math.random() < 0.5;
+  state.currentQuestion = {
+    // Place signs close enough to be large and readable on screen
+    z:25,
+    question:q.q,
+    leftAns:correctOnLeft ? q.c : q.w,
+    rightAns:correctOnLeft ? q.w : q.c,
+    correctLane:correctOnLeft ? 0 : 2,
+    fb:q.fb,
+    resolved:false
+  };
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('qBanner').classList.add('show');
+  state.questionResolved = false;
+  // FREEZE the run while the question is up. The player picks a lane (left or right)
+  // and the question resolves when they reach that side.
+  state.awaitingAnswer = true;
+  // Force player back to center so they must actively choose a side.
+  state.targetLane = 1;
+}
+
+// ---------- INPUT ----------
+function setLane(l){
+  if(!state.running || state.paused) return;
+  state.targetLane = Math.max(0, Math.min(2, l));
+}
+
+function doJump(){
+  if(!state.running || state.paused || state.awaitingAnswer) return;
+  if(state.jumping || state.sliding) return;
+  state.jumping = true;
+  state.jumpProgress = 0;
+}
+
+function doSlide(){
+  if(!state.running || state.paused || state.awaitingAnswer) return;
+  if(state.jumping || state.sliding) return;
+  state.sliding = true;
+  state.slideProgress = 0;
+}
+
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowLeft' || e.key==='a' || e.key==='A'){setLane(state.targetLane-1); e.preventDefault();}
+  else if(e.key==='ArrowRight' || e.key==='d' || e.key==='D'){setLane(state.targetLane+1); e.preventDefault();}
+  else if(e.key==='ArrowUp' || e.key==='w' || e.key==='W'){doJump(); e.preventDefault();}
+  else if(e.key==='ArrowDown' || e.key==='s' || e.key==='S'){doSlide(); e.preventDefault();}
+  else if(e.key===' '){togglePause(); e.preventDefault();}
+});
+
+// Tap on lane zones (lane switch only, no jump/slide via tap)
+document.querySelectorAll('.tz').forEach(zone=>{
+  zone.addEventListener('click', e=>{
+    const l = parseInt(zone.dataset.lane);
+    setLane(l);
+    const rect = zone.getBoundingClientRect();
+    const rip = document.createElement('div');
+    rip.className = 'ripple';
+    rip.style.width = '60px';
+    rip.style.height = '60px';
+    rip.style.left = (e.clientX - rect.left - 30) + 'px';
+    rip.style.top = (e.clientY - rect.top - 30) + 'px';
+    zone.appendChild(rip);
+    setTimeout(()=>rip.remove(), 600);
+  });
+});
+
+// Swipe in all 4 directions
+let touchStartX = null, touchStartY = null, touchStartTime = 0;
+const appEl = document.getElementById('app');
+appEl.addEventListener('touchstart', e=>{
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+  touchStartTime = Date.now();
+}, {passive:true});
+
+appEl.addEventListener('touchend', e=>{
+  if(touchStartX===null) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  const dt = Date.now() - touchStartTime;
+  const absX = Math.abs(dx), absY = Math.abs(dy);
+
+  if(dt < 700 && Math.max(absX, absY) > 25){
+    if(absX > absY){
+      // Horizontal swipe — lane switch
+      if(dx < 0) setLane(state.targetLane-1);
+      else setLane(state.targetLane+1);
+    } else {
+      // Vertical swipe — jump or slide
+      if(dy < 0) doJump();
+      else doSlide();
+    }
+  }
+  touchStartX = null;
+}, {passive:true});
+
+// ---------- COLLISIONS ----------
+function checkItem(item){
+  if(item.type==='coin' && !item.collected){
+    if(item.lane === state.lane && !state.sliding){
+      // Coin can be collected while running or jumping (not while sliding, since you're low)
+      collectCoin(item);
+    } else if(item.lane === state.lane && state.sliding && state.slideProgress > 0.7){
+      // Late in slide, can still grab
+      collectCoin(item);
+    }
+  } else if(item.type==='obstacle' && !item.hit){
+    if(item.lane === state.lane && state.invuln <= 0){
+      // Cones: jumping over them avoids hit
+      // Barriers: sliding under them avoids hit
+      const canAvoid = (item.kind === 'cone' && state.jumping && state.jumpProgress > 0.2 && state.jumpProgress < 0.8)
+                    || (item.kind === 'barrier' && state.sliding && state.slideProgress > 0.2 && state.slideProgress < 0.8);
+      if(!canAvoid){
+        hitObstacle(item);
+      } else {
+        // Successful dodge bonus
+        item.hit = true; // prevent double-hit
+        state.score += 30;
+        showToast(item.kind==='cone' ? '↑ Nice jump! +30' : '↓ Smooth slide! +30', 'green');
+        updateHUD();
+      }
+    }
+  }
+}
+
+function collectCoin(item){
+  item.collected = true;
+  state.score += 50;
+  state.stepIdx++;
+  showToast(`✓ ${item.stepLabel}`, 'gold');
+  if(state.stepIdx >= PROCESSES[state.procIdx].steps.length){
+    completeProcess();
+  }
+  updateHUD();
+}
+
+function hitObstacle(item){
+  item.hit = true;
+  state.lives--;
+  state.score = Math.max(0, state.score - 30);
+  state.shake = 8;
+  state.invuln = 120;
+  flashScreen('red');
+  const msg = item.kind === 'cone' ? '⚠ Jump over cones!' : '⚠ Slide under barriers!';
+  showToast(msg, 'red');
+  updateHUD();
+  if(state.lives <= 0){
+    setTimeout(()=>endGame('Out of lives', 'A hazard caught you'), 350);
+  }
+}
+
+function completeProcess(){
+  state.processesDone++;
+  const proc = PROCESSES[state.procIdx];
+  state.score += 500;
+  showToast(`🎉 ${proc.name} COMPLETE! +500`, 'green');
+  state.procIdx = (state.procIdx+1) % PROCESSES.length;
+  state.stepIdx = 0;
+  state.speed = Math.min(state.maxSpeed, state.speed + 0.08);
+  flashScreen('green');
+}
+
+// ---------- QUESTIONS ----------
+function resolveQuestion(){
+  if(!state.currentQuestion || state.currentQuestion.resolved) return;
+  state.currentQuestion.resolved = true;
+  document.getElementById('qBanner').classList.remove('show');
+
+  const playerLane = state.lane;
+  const correct = state.currentQuestion.correctLane;
+
+  if(playerLane === correct){
+    state.score += 200;
+    showToast(`✓ Correct! ${state.currentQuestion.fb}`, 'green');
+    flashScreen('green');
+  } else if(playerLane === 1){
+    state.score = Math.max(0, state.score - 25);
+    showToast(`◇ Pick a side! ${state.currentQuestion.fb}`, 'red');
+    flashScreen('red');
+  } else {
+    state.lives--;
+    state.score = Math.max(0, state.score - 50);
+    showToast(`✗ ${state.currentQuestion.fb}`, 'red');
+    flashScreen('red');
+    state.shake = 8;
+    state.invuln = 60;
+    if(state.lives <= 0){
+      setTimeout(()=>endGame('Tough one!', 'A tricky question got you'), 350);
+    }
+  }
+  updateHUD();
+}
+
+// ---------- EFFECTS ----------
+function flashScreen(color){
+  const el = document.getElementById('flash');
+  el.className = 'flash ' + color;
+  setTimeout(()=>{el.className = 'flash';}, 250);
+}
+
+let toastTimer;
+function showToast(msg, type=''){
+  const el = document.getElementById('toast');
+  el.className = 'toast show ' + type;
+  el.textContent = msg;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{el.className = 'toast ' + type;}, 3800);
+}
+
+// ---------- DRAWING ----------
+let roadOffset = 0;
+
+function draw(){
+  ctx.save();
+  if(state.shake > 0){
+    const dx = (Math.random()-0.5)*state.shake;
+    const dy = (Math.random()-0.5)*state.shake;
+    ctx.translate(dx, dy);
+    state.shake *= 0.85;
+    if(state.shake < 0.3) state.shake = 0;
+  }
+
+  drawGround();
+  drawRoad();
+
+  const sorted = [...state.items].sort((a,b)=>b.z-a.z);
+  sorted.forEach(drawItem);
+
+  if(state.currentQuestion) drawQuestionFork(state.currentQuestion);
+
+  drawManager(ctx, W * state.laneX, H * 0.86, 1.2, getJumpOffset(), state.sliding ? state.slideProgress : 0, state.invuln);
+
+  ctx.restore();
+}
+
+function drawGround(){
+  const horizonY = H * 0.40;
+  const groundGrad = ctx.createLinearGradient(0, horizonY, 0, H);
+  groundGrad.addColorStop(0, '#b5dba0');
+  groundGrad.addColorStop(1, '#7cc15d');
+  ctx.fillStyle = groundGrad;
+  ctx.fillRect(0, horizonY, W, H - horizonY);
+}
+
+function drawRoad(){
+  const horizonY = H * 0.40;
+  const groundY = H;
+
+  ctx.beginPath();
+  ctx.moveTo(W*0.45, horizonY);
+  ctx.lineTo(W*0.55, horizonY);
+  ctx.lineTo(W*1.1, groundY);
+  ctx.lineTo(W*-0.1, groundY);
+  ctx.closePath();
+  const roadGrad = ctx.createLinearGradient(0, horizonY, 0, groundY);
+  roadGrad.addColorStop(0, '#8a9bb5');
+  roadGrad.addColorStop(1, '#5e6f8a');
+  ctx.fillStyle = roadGrad;
+  ctx.fill();
+
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(W*0.45, horizonY);
+  ctx.lineTo(W*-0.1, groundY);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(W*0.55, horizonY);
+  ctx.lineTo(W*1.1, groundY);
+  ctx.stroke();
+
+  const roadSpeed = state.awaitingAnswer ? 0 : state.speed;
+  roadOffset = (roadOffset + roadSpeed * 1.5) % 30;
+  ctx.strokeStyle = '#ffc93c';
+  ctx.lineWidth = 3;
+  for(let lane=1; lane<=2; lane++){
+    const xH = W*(0.45 + lane*0.0333);
+    const xG = W*(-0.1 + lane*0.4);
+    for(let d=roadOffset; d<300; d+=30){
+      const t1 = d/300;
+      const t2 = Math.min(1, (d+15)/300);
+      const y1 = horizonY + (groundY-horizonY)*t1;
+      const y2 = horizonY + (groundY-horizonY)*t2;
+      const x1 = xH + (xG-xH)*t1;
+      const x2 = xH + (xG-xH)*t2;
+      ctx.globalAlpha = 0.3 + t1*0.7;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawItem(item){
+  if(item.z <= -15) return;
+  const laneX = LANE_X[item.lane];
+  const p = project(item.z, laneX);
+
+  if(item.type==='coin' && !item.collected){
+    item.rotate = (item.rotate || 0) + 0.06;
+    const r = 28 * p.scale;
+    const wobble = Math.abs(Math.cos(item.rotate)) * 0.7 + 0.3;
+
+    ctx.save();
+    ctx.translate(p.x, p.y - 20*p.scale);
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.beginPath();
+    ctx.ellipse(0, 24*p.scale, 18*p.scale, 4*p.scale, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = '#d97706';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r*wobble, r, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = '#ffc93c';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r*wobble*0.85, r*0.85, 0, 0, Math.PI*2);
+    ctx.fill();
+    if(p.scale > 0.3){
+      ctx.fillStyle = '#7c2d12';
+      ctx.font = `900 ${Math.floor(24*p.scale)}px Nunito`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(item.stepNum, 0, 1);
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    ctx.beginPath();
+    ctx.ellipse(-r*0.3*wobble, -r*0.4, r*0.2*wobble, r*0.1, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  } else if(item.type==='obstacle' && !item.hit){
+    if(item.kind === 'cone'){
+      // Orange traffic cone — JUMP over
+      const w = 50 * p.scale;
+      const h = 55 * p.scale;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      ctx.beginPath();
+      ctx.ellipse(0, 6*p.scale, 18*p.scale, 5*p.scale, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = '#E32934';
+      ctx.beginPath();
+      ctx.moveTo(0, -h);
+      ctx.lineTo(w/2, 0);
+      ctx.lineTo(-w/2, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.moveTo(-w*0.35, -h*0.5);
+      ctx.lineTo(w*0.35, -h*0.5);
+      ctx.lineTo(w*0.42, -h*0.35);
+      ctx.lineTo(-w*0.42, -h*0.35);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#7c2d12';
+      ctx.fillRect(-w/2-3*p.scale, 0, w+6*p.scale, 4*p.scale);
+      if(p.scale > 0.35){
+        ctx.fillStyle = '#fff';
+        ctx.font = `900 ${Math.floor(14*p.scale)}px Nunito`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('↑', 0, -h*0.5);
+      }
+      ctx.restore();
+    } else {
+      // Yellow-and-black low barrier — SLIDE under
+      const w = 90 * p.scale;
+      const h = 24 * p.scale;
+      ctx.save();
+      ctx.translate(p.x, p.y - 30*p.scale);
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      ctx.fillRect(-w/2 + 3*p.scale, 30*p.scale + 2*p.scale, w, 4*p.scale);
+      // Posts on the sides going up to the barrier
+      ctx.fillStyle = '#444';
+      ctx.fillRect(-w/2-2*p.scale, 0, 4*p.scale, 30*p.scale);
+      ctx.fillRect(w/2-2*p.scale, 0, 4*p.scale, 30*p.scale);
+      // Striped bar
+      const stripeW = 12 * p.scale;
+      for(let i=0; i<w/stripeW; i++){
+        ctx.fillStyle = i%2===0 ? '#ffc93c' : '#1a2540';
+        ctx.fillRect(-w/2 + i*stripeW, 0, stripeW+1, h);
+      }
+      if(p.scale > 0.35){
+        ctx.fillStyle = '#fff';
+        ctx.font = `900 ${Math.floor(14*p.scale)}px Nunito`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 3;
+        ctx.strokeText('↓', 0, h+12*p.scale);
+        ctx.fillText('↓', 0, h+12*p.scale);
+      }
+      ctx.restore();
+    }
+  }
+}
+
+function drawQuestionFork(q){
+  if(q.z <= -25) return;
+  const t = Math.max(0.01, q.z/350);
+  const pL = project(q.z, LANE_X[0]);
+  const pR = project(q.z, LANE_X[2]);
+
+  ctx.save();
+  // Fade in faster so signs are visible early
+  ctx.globalAlpha = Math.min(1, (1-t) * 2.5);
+
+  function drawAnswerSign(p, text){
+    const panelW = 140 * p.scale;
+    const panelH = 70 * p.scale;
+    ctx.save();
+    ctx.translate(p.x, p.y - panelH - 20*p.scale);
+    ctx.fillStyle = 'rgba(0,0,0,0.2)';
+    ctx.fillRect(-panelW/2+3*p.scale, -panelH/2+4*p.scale, panelW, panelH);
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = '#0a7cff';
+    ctx.lineWidth = 3 * p.scale;
+    ctx.fillRect(-panelW/2, -panelH/2, panelW, panelH);
+    ctx.strokeRect(-panelW/2, -panelH/2, panelW, panelH);
+    ctx.fillStyle = '#0a7cff';
+    ctx.fillRect(-panelW/2, -panelH/2, panelW, 6*p.scale);
+    ctx.fillStyle = '#E32934';
+    ctx.fillRect(-panelW/2, panelH/2 - 6*p.scale, panelW, 6*p.scale);
+
+    if(p.scale > 0.22){
+      ctx.fillStyle = '#1a2540';
+      ctx.font = `800 ${Math.floor(14*p.scale)}px Nunito`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const words = text.split(' ');
+      let lines = [];
+      let cur = '';
+      words.forEach(w=>{
+        const test = cur ? cur + ' ' + w : w;
+        if(ctx.measureText(test).width > panelW - 14*p.scale){
+          lines.push(cur); cur = w;
+        } else cur = test;
+      });
+      if(cur) lines.push(cur);
+      lines = lines.slice(0,3);
+      const lineH = 16*p.scale;
+      lines.forEach((l,i)=>{
+        ctx.fillText(l, 0, -lineH*(lines.length-1)/2 + i*lineH);
+      });
+    }
+    ctx.fillStyle = '#8b5a2b';
+    ctx.fillRect(-3*p.scale, panelH/2, 6*p.scale, 22*p.scale);
+    ctx.restore();
+  }
+
+  drawAnswerSign(pL, q.leftAns);
+  drawAnswerSign(pR, q.rightAns);
+
+  ctx.restore();
+}
+
+function getJumpOffset(){
+  if(!state.jumping) return 0;
+  // Sine arc — 0 at start, peaks at 0.5, 0 at 1
+  return Math.sin(state.jumpProgress * Math.PI) * 90;
+}
+
+/* MANAGER CHARACTER — human in suit with cape
+   Parameters:
+     ctx, x (center x), y (ground baseline),
+     scale, jumpY (height off ground in px),
+     slideT (0 = standing, 1 = full slide),
+     invuln (frames remaining for hit blink)
+   Direction: 'front' or 'run' — drawn looking forward when running
+*/
+function drawManager(ctx, x, y, scale, jumpY, slideT, invuln, posture){
+  posture = posture || 'run';
+  ctx.save();
+  ctx.translate(x, y - jumpY);
+
+  if(invuln > 0){
+    state.invuln--;
+    if(Math.floor(invuln/8) % 2 === 0) ctx.globalAlpha = 0.4;
+  }
+
+  // Slide squashes character vertically and lowers it
+  const slideSquash = 1 - slideT * 0.5;
+  const slideDrop = slideT * 16 * scale;
+  ctx.translate(0, slideDrop);
+  ctx.scale(1, slideSquash);
+
+  // Shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath();
+  ctx.ellipse(0, 32*scale, 22*scale + jumpY*0.05, 6*scale, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  // Running cycle phase — frozen when awaiting answer
+  const t = performance.now();
+  const frozen = typeof state !== 'undefined' && state.awaitingAnswer;
+  const runPhase = (posture === 'run' && !frozen) ? Math.sin(t/180) : 0;
+  const armSwing = runPhase * 10;
+  const legSwing = runPhase * 12;
+
+  // ---- CAPE (drawn behind body) ----
+  ctx.save();
+  // Cape billows behind the runner — flag wave
+  const capePhase = Math.sin(t/250);
+  ctx.fillStyle = '#E32934';
+  ctx.beginPath();
+  ctx.moveTo(-11*scale, -28*scale);
+  ctx.quadraticCurveTo(-22*scale + capePhase*3, -10*scale, -20*scale + capePhase*5, 12*scale);
+  ctx.quadraticCurveTo(-12*scale, 18*scale, 0, 16*scale);
+  ctx.quadraticCurveTo(12*scale, 18*scale, 20*scale - capePhase*5, 12*scale);
+  ctx.quadraticCurveTo(22*scale - capePhase*3, -10*scale, 11*scale, -28*scale);
+  ctx.closePath();
+  ctx.fill();
+  // Cape darker bottom
+  ctx.fillStyle = 'rgba(0,0,0,0.2)';
+  ctx.beginPath();
+  ctx.moveTo(-19*scale + capePhase*4, 8*scale);
+  ctx.quadraticCurveTo(0, 20*scale, 19*scale - capePhase*4, 8*scale);
+  ctx.lineTo(20*scale - capePhase*5, 12*scale);
+  ctx.quadraticCurveTo(0, 22*scale, -20*scale + capePhase*5, 12*scale);
+  ctx.closePath();
+  ctx.fill();
+  // Cape collar tie
+  ctx.fillStyle = '#a01622';
+  ctx.beginPath();
+  ctx.arc(-7*scale, -28*scale, 2*scale, 0, Math.PI*2);
+  ctx.arc(7*scale, -28*scale, 2*scale, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+
+  // ---- LEGS (dark dress pants) ----
+  ctx.fillStyle = '#1f2937';
+  // Left leg
+  ctx.save();
+  ctx.translate(-5*scale, 0);
+  ctx.rotate(legSwing * 0.02);
+  ctx.beginPath();
+  ctx.moveTo(-3.5*scale, 0);
+  ctx.lineTo(-4*scale, 22*scale);
+  ctx.lineTo(2*scale, 22*scale);
+  ctx.lineTo(2.5*scale, 0);
+  ctx.closePath();
+  ctx.fill();
+  // Dress shoe
+  ctx.fillStyle = '#1a1a1a';
+  ctx.beginPath();
+  ctx.ellipse(-1*scale, 24*scale, 5*scale, 2.5*scale, 0, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+  // Right leg
+  ctx.save();
+  ctx.translate(5*scale, 0);
+  ctx.rotate(-legSwing * 0.02);
+  ctx.fillStyle = '#1f2937';
+  ctx.beginPath();
+  ctx.moveTo(-2.5*scale, 0);
+  ctx.lineTo(-2*scale, 22*scale);
+  ctx.lineTo(4*scale, 22*scale);
+  ctx.lineTo(3.5*scale, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#1a1a1a';
+  ctx.beginPath();
+  ctx.ellipse(1*scale, 24*scale, 5*scale, 2.5*scale, 0, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+
+  // ---- TORSO: Navy suit jacket with white shirt and red tie ----
+  // White shirt (visible through jacket V)
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.moveTo(-8*scale, -28*scale);
+  ctx.lineTo(8*scale, -28*scale);
+  ctx.lineTo(10*scale, 2*scale);
+  ctx.lineTo(-10*scale, 2*scale);
+  ctx.closePath();
+  ctx.fill();
+  // Suit jacket
+  ctx.fillStyle = '#1e3a5f';
+  ctx.beginPath();
+  ctx.moveTo(-12*scale, -28*scale);
+  ctx.lineTo(-7*scale, -28*scale);
+  ctx.lineTo(-3*scale, -10*scale);    // lapel
+  ctx.lineTo(-1*scale, 2*scale);
+  ctx.lineTo(-13*scale, 2*scale);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(12*scale, -28*scale);
+  ctx.lineTo(7*scale, -28*scale);
+  ctx.lineTo(3*scale, -10*scale);
+  ctx.lineTo(1*scale, 2*scale);
+  ctx.lineTo(13*scale, 2*scale);
+  ctx.closePath();
+  ctx.fill();
+  // Tie (red)
+  ctx.fillStyle = '#E32934';
+  ctx.beginPath();
+  ctx.moveTo(-2*scale, -24*scale);
+  ctx.lineTo(2*scale, -24*scale);
+  ctx.lineTo(3*scale, -8*scale);
+  ctx.lineTo(0, -4*scale);
+  ctx.lineTo(-3*scale, -8*scale);
+  ctx.closePath();
+  ctx.fill();
+  // Tie knot
+  ctx.fillStyle = '#a01622';
+  ctx.fillRect(-2.5*scale, -26*scale, 5*scale, 3*scale);
+  // Jacket button
+  ctx.fillStyle = '#0a1830';
+  ctx.beginPath();
+  ctx.arc(0, -4*scale, 1.2*scale, 0, Math.PI*2);
+  ctx.fill();
+
+  // ---- ARMS ----
+  // Left arm
+  ctx.save();
+  ctx.translate(-13*scale, -22*scale);
+  ctx.rotate(armSwing * 0.02);
+  ctx.fillStyle = '#1e3a5f'; // suit sleeve
+  ctx.beginPath();
+  ctx.ellipse(0, 4*scale, 3.5*scale, 10*scale, 0, 0, Math.PI*2);
+  ctx.fill();
+  // Hand
+  ctx.fillStyle = '#e5b08a'; // skin
+  ctx.beginPath();
+  ctx.arc(0, 12*scale, 3*scale, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+  // Right arm
+  ctx.save();
+  ctx.translate(13*scale, -22*scale);
+  ctx.rotate(-armSwing * 0.02);
+  ctx.fillStyle = '#1e3a5f';
+  ctx.beginPath();
+  ctx.ellipse(0, 4*scale, 3.5*scale, 10*scale, 0, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = '#e5b08a';
+  ctx.beginPath();
+  ctx.arc(0, 12*scale, 3*scale, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+
+  // ---- HEAD (human) ----
+  // Neck
+  ctx.fillStyle = '#d49d75';
+  ctx.fillRect(-3*scale, -32*scale, 6*scale, 5*scale);
+  // Face (warm skin tone)
+  ctx.fillStyle = '#e5b08a';
+  ctx.beginPath();
+  ctx.ellipse(0, -40*scale, 9*scale, 11*scale, 0, 0, Math.PI*2);
+  ctx.fill();
+  // Hair (dark professional)
+  ctx.fillStyle = '#2c1810';
+  ctx.beginPath();
+  ctx.moveTo(-9*scale, -42*scale);
+  ctx.quadraticCurveTo(-9*scale, -52*scale, 0, -51*scale);
+  ctx.quadraticCurveTo(9*scale, -52*scale, 9*scale, -42*scale);
+  ctx.quadraticCurveTo(8*scale, -47*scale, 4*scale, -45*scale);
+  ctx.quadraticCurveTo(0, -49*scale, -4*scale, -45*scale);
+  ctx.quadraticCurveTo(-8*scale, -47*scale, -9*scale, -42*scale);
+  ctx.closePath();
+  ctx.fill();
+  // Eyebrows
+  ctx.fillStyle = '#2c1810';
+  ctx.fillRect(-5*scale, -43*scale, 3*scale, 1*scale);
+  ctx.fillRect(2*scale, -43*scale, 3*scale, 1*scale);
+  // Eyes
+  ctx.fillStyle = '#1a2540';
+  ctx.beginPath();
+  ctx.arc(-3.5*scale, -40*scale, 1.2*scale, 0, Math.PI*2);
+  ctx.arc(3.5*scale, -40*scale, 1.2*scale, 0, Math.PI*2);
+  ctx.fill();
+  // Eye highlights
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(-3*scale, -40.5*scale, 0.4*scale, 0, Math.PI*2);
+  ctx.arc(4*scale, -40.5*scale, 0.4*scale, 0, Math.PI*2);
+  ctx.fill();
+  // Nose
+  ctx.strokeStyle = '#c08a5e';
+  ctx.lineWidth = 1*scale;
+  ctx.beginPath();
+  ctx.moveTo(0, -39*scale);
+  ctx.lineTo(0, -36*scale);
+  ctx.stroke();
+  // Mouth (confident smile)
+  ctx.strokeStyle = '#7a4523';
+  ctx.lineWidth = 1.5*scale;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(0, -34*scale, 3*scale, 0.1*Math.PI, 0.9*Math.PI);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+// ---------- LOOP ----------
+let lastT = 0;
+function loop(t){
+  if(!state.running) return;
+  const dt = Math.min(50, t - lastT);
+  lastT = t;
+  if(!state.paused) update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+function update(dt){
+  // ===== ANSWER MODE: game frozen, only lane animation runs =====
+  if(state.awaitingAnswer && state.currentQuestion){
+    // Animate lane smoothly toward target
+    const targetX = LANE_X[state.targetLane];
+    state.laneX += (targetX - state.laneX) * 0.15;
+    let curLane = 1;
+    if(state.laneX < 0.36) curLane = 0;
+    else if(state.laneX > 0.64) curLane = 2;
+    state.lane = curLane;
+
+    // If player has reached LEFT or RIGHT lane (and finished animating), resolve
+    if(!state.currentQuestion.resolved){
+      const settled = Math.abs(state.laneX - LANE_X[state.targetLane]) < 0.01;
+      if(settled && (state.targetLane === 0 || state.targetLane === 2)){
+        resolveQuestion();
+        // Give player a moment to read feedback, then resume
+        setTimeout(()=>{
+          state.awaitingAnswer = false;
+          state.currentQuestion = null;
+          // Move player back to center for next stretch
+          state.targetLane = 1;
+        }, 1400);
+      }
+    }
+    updateHUD();
+    return; // skip all the rest — game is frozen
+  }
+
+  // ===== NORMAL RUN MODE =====
+  const dz = state.speed * (dt/16);
+  state.distance += dz * 0.25;
+  state.score += Math.floor(dz * 0.05);
+
+  // Update jump
+  if(state.jumping){
+    state.jumpProgress += dt/600;
+    if(state.jumpProgress >= 1){
+      state.jumping = false;
+      state.jumpProgress = 0;
+    }
+  }
+  // Update slide
+  if(state.sliding){
+    state.slideProgress += dt/700;
+    if(state.slideProgress >= 1){
+      state.sliding = false;
+      state.slideProgress = 0;
+    }
+  }
+
+  state.items.forEach(it => it.z -= dz);
+
+  state.items.forEach(it=>{
+    if(it.z < 10 && it.z > -12) checkItem(it);
+  });
+
+  state.items = state.items.filter(it => it.z > -35);
+
+  state.nextCoinZ -= dz;
+  if(state.nextCoinZ <= 0){
+    spawnCoin();
+    state.nextCoinZ = 150 + Math.random()*40;
+  }
+  state.nextObstacleZ -= dz;
+  if(state.nextObstacleZ <= 0){
+    const tooClose = state.items.some(it => Math.abs(it.z - 350) < 70);
+    if(!tooClose) spawnObstacle();
+    state.nextObstacleZ = 320 + Math.random()*100;
+  }
+  state.nextQuestionZ -= dz;
+  if(state.nextQuestionZ <= 0){
+    // Clear ALL items on the road so the question signs are unobstructed
+    // and player doesn't crash into anything when game resumes
+    state.items = [];
+    spawnQuestionFork();
+    state.nextQuestionZ = 550 + Math.random()*150;
+  }
+
+  state.speed = Math.min(state.maxSpeed, 1.0 + state.distance/3000);
+
+  // Update lane animation
+  const targetX = LANE_X[state.targetLane];
+  state.laneX += (targetX - state.laneX) * 0.15;
+  let curLane = 1;
+  if(state.laneX < 0.36) curLane = 0;
+  else if(state.laneX > 0.64) curLane = 2;
+  state.lane = curLane;
+
+  updateHUD();
+}
+
+// ---------- INTRO ANIMATION ON START SCREEN ----------
+const heroCanvas = document.getElementById('heroCanvas');
+const heroCtx = heroCanvas.getContext('2d');
+const heroDpr = Math.min(window.devicePixelRatio || 1, 2);
+heroCanvas.width = 200 * heroDpr;
+heroCanvas.height = 200 * heroDpr;
+heroCtx.setTransform(heroDpr, 0, 0, heroDpr, 0, 0);
+
+let heroPhase = 'idle'; // 'idle' (looking at player) → 'speaking' → 'running'
+let heroStartTime = performance.now();
+
+function drawHero(){
+  heroCtx.clearRect(0, 0, 200, 200);
+  // soft platform shadow
+  heroCtx.fillStyle = 'rgba(0,0,0,0.08)';
+  heroCtx.beginPath();
+  heroCtx.ellipse(100, 178, 50, 8, 0, 0, Math.PI*2);
+  heroCtx.fill();
+
+  drawManager(heroCtx, 100, 175, 1.8, 0, 0, 0, heroPhase === 'running' ? 'run' : 'front');
+
+  // Phase transitions
+  const elapsed = performance.now() - heroStartTime;
+  if(heroPhase === 'idle' && elapsed > 1200){
+    heroPhase = 'speaking';
+    document.getElementById('speechBubble').classList.add('show');
+  } else if(heroPhase === 'speaking' && elapsed > 3500){
+    heroPhase = 'running';
+  } else if(heroPhase === 'running' && elapsed > 6000){
+    // loop
+    heroPhase = 'idle';
+    heroStartTime = performance.now();
+    document.getElementById('speechBubble').classList.remove('show');
+  }
+
+  if(state.running) return; // stop animating once game starts
+  requestAnimationFrame(drawHero);
+}
+drawHero();
+
+// ---------- CONTROL ----------
+function startGame(){
+  document.getElementById('startScreen').classList.add('hide');
+  document.getElementById('gameOver').classList.add('hide');
+  document.getElementById('qBanner').classList.remove('show');
+  resize();
+  state.running = true; state.paused = false;
+  state.lane = 1; state.targetLane = 1; state.laneX = 0.5;
+  state.jumping = false; state.jumpProgress = 0;
+  state.sliding = false; state.slideProgress = 0;
+  state.distance = 0; state.speed = 1.0;
+  state.score = 0; state.lives = 3;
+  state.procIdx = 0; state.stepIdx = 0; state.processesDone = 0;
+  state.items = [];
+  state.nextCoinZ = 80;
+  state.nextQuestionZ = 280;
+  state.nextObstacleZ = 350;
+  state.currentQuestion = null;
+  state.questionIdx = 0;
+  state.awaitingAnswer = false;
+  state.invuln = 0; state.shake = 0;
+  updateHUD();
+  lastT = performance.now();
+  requestAnimationFrame(loop);
+}
+
+function endGame(title, sub){
+  state.running = false;
+  document.getElementById('qBanner').classList.remove('show');
+  document.getElementById('goTitle').textContent = title;
+  document.getElementById('goSub').textContent = sub;
+  document.getElementById('goDist').textContent = Math.floor(state.distance);
+  document.getElementById('goProc').textContent = state.processesDone;
+  document.getElementById('goScore').textContent = state.score;
+
+  if(Math.floor(state.distance) > state.bestDistance){
+    state.bestDistance = Math.floor(state.distance);
+    localStorage.setItem('mgrrun_best', state.bestDistance);
+    document.getElementById('goBadgeText').textContent = 'New Personal Best!';
+  } else if(state.processesDone >= 7){
+    document.getElementById('goBadgeText').textContent = 'All Processes Mastered!';
+  } else {
+    document.getElementById('goBadgeText').textContent = 'Run Complete';
+  }
+
+  const tips = [
+    "<strong>Tip:</strong> F&F must be processed within 45 days of last working day in India.",
+    "<strong>Tip:</strong> 15th of the month is the HARD cutoff for same-month payroll.",
+    "<strong>Tip:</strong> Job Evaluation drafts auto-expire after 19 days — submit or restart.",
+    "<strong>Tip:</strong> Leaves auto-approve in myPay if not actioned. Review every Monday.",
+    "<strong>Tip:</strong> Raise myIDM access at least 3 working days before the joining date.",
+    "<strong>Tip:</strong> Interview feedback in iCIMS is mandatory within 24 hours.",
+    "<strong>Tip:</strong> Manager Summary Comments are mandatory in the year-end PDR.",
+    "<strong>Tip:</strong> Workmen use myHub for leaves; non-associates use myPay.",
+    "<strong>Tip:</strong> Never verbally commit a promotion before HRBP alignment.",
+    "<strong>Tip:</strong> Bank account changes need updates in BOTH myPay and myHR.",
+    "<strong>Tip:</strong> Internal moves cannot go more than 2 levels above current role.",
+    "<strong>Tip:</strong> 360 feedback is developmental — never use it for compensation decisions.",
+  ];
+  document.getElementById('goTip').innerHTML = tips[Math.floor(Math.random()*tips.length)];
+
+  document.getElementById('gameOver').classList.remove('hide');
+}
+
+function restartGame(){
+  // restart the hero loop on game-over → back to start
+  heroPhase = 'idle';
+  heroStartTime = performance.now();
+  document.getElementById('speechBubble').classList.remove('show');
+  startGame();
+}
+
+function togglePause(){
+  if(!state.running) return;
+  state.paused = !state.paused;
+  document.getElementById('pauseScreen').classList.toggle('hide', !state.paused);
+}
+
+resize();
+draw();
+</script>
+</body>
+</html>
