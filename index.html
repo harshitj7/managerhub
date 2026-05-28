@@ -271,6 +271,65 @@
   .how-icon.green{background:var(--green-soft);color:var(--green)}
   .how-text{font-size:13px;line-height:1.35;color:var(--text);font-weight:700}
   .how-text strong{color:var(--primary);font-weight:800}
+  .how-title{
+    font-family:'Fredoka',sans-serif;font-weight:700;font-size:13px;
+    color:var(--primary);text-transform:uppercase;letter-spacing:1.5px;
+    text-align:center;margin-bottom:6px;padding-bottom:6px;
+    border-bottom:2px solid var(--primary-soft);
+  }
+  .mobile-note{
+    background:var(--gold-soft);color:#92400e;
+    font-family:'Fredoka',sans-serif;font-weight:600;font-size:12px;
+    padding:8px 16px;border-radius:14px;margin-bottom:14px;
+    border:1.5px solid var(--gold);
+    box-shadow:var(--shadow);
+  }
+
+  /* First-run swipe tutorial overlay */
+  .tutorial-overlay{
+    position:absolute;inset:0;z-index:60;
+    display:none;align-items:center;justify-content:center;
+    background:rgba(2,20,40,0.55);backdrop-filter:blur(3px);
+    padding:20px;
+  }
+  .tutorial-overlay.show{display:flex}
+  .tut-card{
+    background:#fff;border-radius:22px;padding:24px 22px;
+    max-width:340px;width:100%;text-align:center;
+    box-shadow:var(--shadow-lg);border:3px solid var(--primary-bright);
+  }
+  .tut-title{
+    font-family:'Fredoka',sans-serif;font-weight:700;font-size:20px;
+    color:var(--primary);margin-bottom:16px;letter-spacing:1px;
+  }
+  .tut-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;
+  }
+  .tut-item{
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    background:var(--primary-soft);border-radius:14px;padding:12px 8px;
+  }
+  .tut-arrow{
+    font-size:30px;color:var(--accent);font-weight:800;line-height:1;
+    animation:tutPulse 1.2s ease-in-out infinite;
+  }
+  @keyframes tutPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+  .tut-item span{
+    font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;color:var(--text);
+  }
+  .tut-note{
+    font-family:'Nunito',sans-serif;font-weight:700;font-size:12px;
+    color:#92400e;background:var(--gold-soft);
+    padding:8px 12px;border-radius:12px;margin-bottom:16px;line-height:1.4;
+  }
+  .tut-btn{
+    padding:12px 32px;font-family:'Fredoka',sans-serif;font-size:15px;
+    font-weight:700;letter-spacing:1px;
+    background:linear-gradient(135deg, var(--primary), var(--primary-bright));
+    color:#fff;border:none;border-radius:40px;cursor:pointer;
+    box-shadow:0 4px 14px rgba(10,124,255,0.4);
+  }
+  .tut-btn:active{transform:translateY(2px)}
 
   .big-btn{
     padding:16px 48px;
@@ -410,9 +469,24 @@
 
   <!-- Bottom hints -->
   <div class="action-hints" id="actionHints">
-    <div class="action-hint"><span class="ar">↑</span>Jump</div>
-    <div class="action-hint"><span class="ar">↓</span>Slide</div>
-    <div class="action-hint"><span class="ar">↔</span>Lane</div>
+    <div class="action-hint"><span class="ar">⇧</span>Swipe up: Jump</div>
+    <div class="action-hint"><span class="ar">⇩</span>Swipe down: Slide</div>
+    <div class="action-hint"><span class="ar">⇄</span>Swipe: Lane</div>
+  </div>
+
+  <!-- First-run mobile tutorial overlay (shown over the first few seconds of play) -->
+  <div class="tutorial-overlay" id="tutorialOverlay">
+    <div class="tut-card">
+      <div class="tut-title">Swipe to move</div>
+      <div class="tut-grid">
+        <div class="tut-item"><div class="tut-arrow">⇧</div><span>Up = Jump</span></div>
+        <div class="tut-item"><div class="tut-arrow">⇩</div><span>Down = Slide</span></div>
+        <div class="tut-item"><div class="tut-arrow">⇦</div><span>Left lane</span></div>
+        <div class="tut-item"><div class="tut-arrow">⇨</div><span>Right lane</span></div>
+      </div>
+      <div class="tut-note">Don't tap the arrows — just swipe anywhere on the screen</div>
+      <button class="tut-btn" onclick="dismissTutorial()">Got it 👍</button>
+    </div>
   </div>
 
   <!-- START SCREEN with hero animation -->
@@ -425,22 +499,28 @@
     <div class="hero-canvas"><canvas id="heroCanvas" width="200" height="200"></canvas></div>
 
     <div class="how-box">
+      <div class="how-title">How to play</div>
       <div class="how-row">
         <div class="how-icon gold">★</div>
-        <div class="how-text">Collect <strong>gold coins</strong> — process steps</div>
+        <div class="how-text">Collect <strong>gold coins</strong> as you run</div>
       </div>
       <div class="how-row">
-        <div class="how-icon">?</div>
-        <div class="how-text">At a question, <strong>swipe left or right</strong></div>
+        <div class="how-icon">👆</div>
+        <div class="how-text"><strong>Swipe LEFT / RIGHT</strong> to change lane — and to pick your answer at a question</div>
       </div>
       <div class="how-row">
-        <div class="how-icon red">!</div>
-        <div class="how-text">Swipe <strong>up to jump</strong>, <strong>down to slide</strong></div>
+        <div class="how-icon">👆</div>
+        <div class="how-text"><strong>Swipe UP</strong> to jump over cones</div>
+      </div>
+      <div class="how-row">
+        <div class="how-icon red">👆</div>
+        <div class="how-text"><strong>Swipe DOWN</strong> to slide under barriers</div>
       </div>
     </div>
+    <div class="mobile-note">📱 On phone: swipe in any direction — don't tap arrows</div>
     <button class="big-btn" id="playBtn" onclick="startGame()">PLAY ▶</button>
     <div class="controls-hint">
-      <span class="k">↑</span><span class="k">↓</span><span class="k">←</span><span class="k">→</span> or swipe in any direction
+      💻 On desktop, use arrow keys <span class="k">↑</span><span class="k">↓</span><span class="k">←</span><span class="k">→</span>
     </div>
   </div>
 
@@ -503,7 +583,7 @@ const PROCESSES = [
     "Share ACE Worksheet a week prior",
     "Run mid-year 1:1 (45 min minimum)",
     "Write Manager Summary Comments in PDR",
-    "Verify all reports in PRT Tool",
+    "Verify all reports in PRT",
     "Check unconscious bias QRC"
   ]},
   {name:"DEVELOP", color:"#7c3aed", steps:[
@@ -553,13 +633,13 @@ const QUESTIONS = [
    c:"myServices", w:"iCIMS",
    fb:"JE requests are raised in myServices → 'Evaluate a Job / Job Level'."},
   {p:1, q:"Which tool runs annual merit & bonus (Focal Point)?",
-   c:"PRT Tool (Beqom)", w:"myServices",
-   fb:"PRT Tool, powered by Beqom, runs the Focal Point cycle for merit & bonus."},
+   c:"PRT", w:"myServices",
+   fb:"PRT runs the Focal Point cycle for merit & bonus."},
   {p:1, q:"Which platform is used for peer recognition?",
    c:"Smiles (Workhuman)", w:"iCIMS",
    fb:"Smiles, powered by Workhuman, is the recognition platform."},
   {p:1, q:"Where do you raise system access for a new joiner?",
-   c:"myIDM", w:"Degreed",
+   c:"myIDM", w:"myLearning",
    fb:"myIDM is the access management portal — bundle ALL tools in one request."},
   {p:1, q:"Where do you view the org chart & talent info?",
    c:"myHR (SuccessFactors)", w:"Smiles",
@@ -574,13 +654,13 @@ const QUESTIONS = [
    c:"ACE Worksheet Portal", w:"myPay",
    fb:"The ACE Worksheet has its own portal — for career conversations."},
   {p:1, q:"Where do you raise an In-Role Promotion request?",
-   c:"myServices", w:"PRT Tool",
+   c:"myServices", w:"PRT",
    fb:"myServices → 'Request an In-Role Promotion'. It triggers a formal JE."},
   {p:1, q:"Which tool nominates someone for LeAD?",
-   c:"Via HRBP (with sector review)", w:"Self-nominate on Degreed",
+   c:"Via HRBP (with sector review)", w:"Self-nominate in myServices",
    fb:"LeAD nominations go through HRBP and sector leadership review."},
   {p:1, q:"Which tool tracks new-joiner mandatory courses?",
-   c:"myLearning", w:"PRT Tool",
+   c:"myLearning", w:"PRT",
    fb:"myLearning hosts and tracks all mandatory onboarding courses."},
   {p:1, q:"Where do you raise an Internal Movement / transfer?",
    c:"myServices → 'Submit Job Information Changes'", w:"Smiles",
@@ -770,7 +850,7 @@ const QUESTIONS = [
   // PRIORITY 4 — SMILES RECOGNITION
   // ============================================================
   {p:4, q:"Smiles recognition is powered by?",
-   c:"Workhuman", w:"Beqom",
+   c:"Workhuman", w:"Workday",
    fb:"Smiles is powered by Workhuman."},
   {p:4, q:"Who is eligible to receive Smiles recognition?",
    c:"All full-time & part-time employees", w:"Only managers",
@@ -796,7 +876,26 @@ const QUESTIONS = [
 ];
 
 // Sort by priority so tools surface first, then hiring/JE, then development & moves, then Smiles
-QUESTIONS.sort((a,b)=>a.p-b.p);
+// Shuffle within priority groups so order varies each game.
+// Tools always first, then hiring/JE, then development/moves, then Smiles.
+function shuffleQuestionsByPriority(){
+  const groups = {};
+  QUESTIONS.forEach(q => {
+    if(!groups[q.p]) groups[q.p] = [];
+    groups[q.p].push(q);
+  });
+  Object.values(groups).forEach(group => {
+    for(let i = group.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [group[i], group[j]] = [group[j], group[i]];
+    }
+  });
+  QUESTIONS.length = 0;
+  Object.keys(groups).sort((a,b)=>parseInt(a)-parseInt(b)).forEach(p => {
+    QUESTIONS.push(...groups[p]);
+  });
+}
+shuffleQuestionsByPriority();
 
 // ---------- CANVAS ----------
 const canvas = document.getElementById('game');
@@ -821,8 +920,8 @@ const state = {
   jumping:false, jumpProgress:0,    // 0..1, peaks at 0.5
   sliding:false, slideProgress:0,
   distance:0,
-  speed:1.0,
-  maxSpeed:2.2,
+  speed:1.25,
+  maxSpeed:2.7,
   score:0,
   lives:3,
   procIdx:0,
@@ -1669,18 +1768,23 @@ function update(dt){
 
   state.items = state.items.filter(it => it.z > -35);
 
+  state.nextQuestionZ -= dz;
+  // BUFFER: When a question is imminent (within ~100 units of spawning),
+  // stop spawning new coins and obstacles so the road clears naturally.
+  const questionImminent = state.nextQuestionZ < 100;
+
   state.nextCoinZ -= dz;
-  if(state.nextCoinZ <= 0){
+  if(state.nextCoinZ <= 0 && !questionImminent){
     spawnCoin();
     state.nextCoinZ = 150 + Math.random()*40;
   }
   state.nextObstacleZ -= dz;
-  if(state.nextObstacleZ <= 0){
-    const tooClose = state.items.some(it => Math.abs(it.z - 350) < 70);
+  if(state.nextObstacleZ <= 0 && !questionImminent){
+    const tooClose = state.items.some(it => Math.abs(it.z - 350) < 60);
     if(!tooClose) spawnObstacle();
-    state.nextObstacleZ = 320 + Math.random()*100;
+    // More frequent obstacles for added challenge
+    state.nextObstacleZ = 180 + Math.random()*80;
   }
-  state.nextQuestionZ -= dz;
   if(state.nextQuestionZ <= 0){
     // Clear ALL items on the road so the question signs are unobstructed
     // and player doesn't crash into anything when game resumes
@@ -1689,7 +1793,8 @@ function update(dt){
     state.nextQuestionZ = 550 + Math.random()*150;
   }
 
-  state.speed = Math.min(state.maxSpeed, 1.0 + state.distance/3000);
+  // Slightly faster than the slowest version, but eased back a touch
+  state.speed = Math.min(state.maxSpeed, 1.25 + state.distance/2800);
 
   // Update lane animation
   const targetX = LANE_X[state.targetLane];
@@ -1752,7 +1857,7 @@ function startGame(){
   state.lane = 1; state.targetLane = 1; state.laneX = 0.5;
   state.jumping = false; state.jumpProgress = 0;
   state.sliding = false; state.slideProgress = 0;
-  state.distance = 0; state.speed = 1.0;
+  state.distance = 0; state.speed = 1.25;
   state.score = 0; state.lives = 3;
   state.procIdx = 0; state.stepIdx = 0; state.processesDone = 0;
   state.items = [];
@@ -1762,10 +1867,24 @@ function startGame(){
   state.currentQuestion = null;
   state.questionIdx = 0;
   state.awaitingAnswer = false;
+  shuffleQuestionsByPriority(); // fresh order each game
   state.invuln = 0; state.shake = 0;
   updateHUD();
   lastT = performance.now();
   requestAnimationFrame(loop);
+
+  // Show the swipe tutorial the first time (per device). Pause game beneath it.
+  if(!localStorage.getItem('mgrrun_tut_seen')){
+    state.paused = true;
+    document.getElementById('tutorialOverlay').classList.add('show');
+  }
+}
+
+function dismissTutorial(){
+  document.getElementById('tutorialOverlay').classList.remove('show');
+  localStorage.setItem('mgrrun_tut_seen', '1');
+  state.paused = false;
+  lastT = performance.now();
 }
 
 function endGame(title, sub){
