@@ -143,6 +143,40 @@
   }
   .question-banner .qhint span{color:var(--primary-bright);font-weight:800}
 
+  /* Circular countdown timer in top-right of question banner */
+  .qtimer{
+    position:absolute;top:-14px;right:-14px;
+    width:52px;height:52px;
+    display:flex;align-items:center;justify-content:center;
+    background:#fff;border-radius:50%;
+    box-shadow:0 4px 12px rgba(0,75,147,0.25);
+    border:2px solid var(--primary-bright);
+  }
+  .qtimer svg{
+    position:absolute;inset:0;width:100%;height:100%;
+    transform:rotate(-90deg);
+  }
+  .qtimer-bg{
+    fill:none;stroke:#e6f1ff;stroke-width:3.2;
+  }
+  .qtimer-fill{
+    fill:none;stroke:var(--green);stroke-width:3.2;
+    stroke-linecap:round;
+    stroke-dasharray:94.25;
+    stroke-dashoffset:0;
+    transition:stroke-dashoffset 1s linear, stroke 0.3s;
+  }
+  .qtimer.warn .qtimer-fill{stroke:#f59e0b}
+  .qtimer.danger .qtimer-fill{stroke:var(--accent)}
+  .qtimer-num{
+    position:relative;z-index:1;
+    font-family:'Fredoka',sans-serif;font-weight:700;font-size:18px;
+    color:var(--primary);line-height:1;
+  }
+  .qtimer.warn .qtimer-num{color:#b45309}
+  .qtimer.danger .qtimer-num{color:var(--accent);animation:tick 0.6s ease-in-out infinite}
+  @keyframes tick{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+
   /* Touch zones */
   .touch-zones{
     position:absolute;inset:0;display:flex;z-index:5;
@@ -452,6 +486,13 @@
   </div>
 
   <div class="question-banner" id="qBanner">
+    <div class="qtimer" id="qTimer">
+      <svg viewBox="0 0 36 36">
+        <circle class="qtimer-bg" cx="18" cy="18" r="15"></circle>
+        <circle class="qtimer-fill" id="qTimerFill" cx="18" cy="18" r="15"></circle>
+      </svg>
+      <span class="qtimer-num" id="qTimerNum">10</span>
+    </div>
     <div class="qlabel">◂ Choose Wisely ▸</div>
     <div class="qtext" id="qText">Question here</div>
     <div class="qhint">Swipe <span>LEFT</span> or <span>RIGHT</span></div>
@@ -612,290 +653,123 @@ const PROCESSES = [
   ]}
 ];
 
-/* ============= QUESTIONS — strictly from Manager Hub playbook =============
-   Tools first, then Hiring, JE, Development, In-Role Promotion,
-   Internal Movement, In-Level Pay Change, Smiles Recognition.
-*/
+/* ============= QUESTIONS — exactly from PepRun_Quiz.docx ============= */
 const QUESTIONS = [
-  // ============================================================
-  // PRIORITY 1 — TOOLS (which tool for what)
-  // ============================================================
-  {p:1, q:"Which tool tracks the candidate pipeline?",
+  {q:"Which tool tracks the candidate pipeline?",
    c:"iCIMS", w:"myPay",
    fb:"iCIMS is the global Applicant Tracking System — pipeline, panels & offers."},
-  {p:1, q:"Where do you raise a Hire Someone request?",
-   c:"myServices", w:"iCIMS",
+  {q:"Where do you raise a Hire Someone request?",
+   c:"myServices-Hire Someone", w:"iCIMS",
    fb:"Raise it in myServices under 'Manage My Team' → 'Hire Someone'."},
-  {p:1, q:"Where do you submit interview feedback?",
+  {q:"Where do you submit interview feedback?",
    c:"iCIMS", w:"Email",
    fb:"Feedback MUST be submitted in iCIMS. Email alone is not accepted."},
-  {p:1, q:"Which tool is used for Job Evaluations?",
-   c:"myServices", w:"iCIMS",
+  {q:"Which tool is used for Job Evaluations?",
+   c:"myServices-Job Evaluation", w:"iCIMS",
    fb:"JE requests are raised in myServices → 'Evaluate a Job / Job Level'."},
-  {p:1, q:"Which tool runs annual merit & bonus (Focal Point)?",
+  {q:"Which tool runs annual merit & bonus (Focal Point)?",
    c:"PRT", w:"myServices",
    fb:"PRT runs the Focal Point cycle for merit & bonus."},
-  {p:1, q:"Which platform is used for peer recognition?",
+  {q:"Which platform is used for peer recognition?",
    c:"Smiles (Workhuman)", w:"iCIMS",
    fb:"Smiles, powered by Workhuman, is the recognition platform."},
-  {p:1, q:"Where do you raise system access for a new joiner?",
+  {q:"Where do you raise system access for a new joiner?",
    c:"myIDM", w:"myLearning",
    fb:"myIDM is the access management portal — bundle ALL tools in one request."},
-  {p:1, q:"Where do you view the org chart & talent info?",
+  {q:"Where do you view the org chart & talent info?",
    c:"myHR (SuccessFactors)", w:"Smiles",
    fb:"myHR via the SuccessFactors Org Chart shows reporting lines & talent portlets."},
-  {p:1, q:"Where do you raise a Compensation Offer request?",
-   c:"myServices", w:"iCIMS",
+  {q:"Where do you raise a Compensation Offer request?",
+   c:"myServices - Raise a Compensation Offer", w:"iCIMS",
    fb:"In myServices → 'Manage My Team' → 'Request a Compensation Offer'."},
-  {p:1, q:"Where do you post a stretch project?",
+  {q:"Where do you post a stretch project?",
    c:"Opportunity Marketplace (myDevelopment)", w:"Smiles",
    fb:"Opportunity Marketplace in myDevelopment is where stretch projects are posted globally."},
-  {p:1, q:"Which tool is the ACE Worksheet on?",
-   c:"ACE Worksheet Portal", w:"myPay",
-   fb:"The ACE Worksheet has its own portal — for career conversations."},
-  {p:1, q:"Where do you raise an In-Role Promotion request?",
-   c:"myServices", w:"PRT",
+  {q:"Where do you raise an In-Role Promotion request?",
+   c:"myServices - In-Role Promotion", w:"PRT",
    fb:"myServices → 'Request an In-Role Promotion'. It triggers a formal JE."},
-  {p:1, q:"Which tool nominates someone for LeAD?",
-   c:"Via HRBP (with sector review)", w:"Self-nominate in myServices",
-   fb:"LeAD nominations go through HRBP and sector leadership review."},
-  {p:1, q:"Which tool tracks new-joiner mandatory courses?",
+  {q:"Which tool tracks new-joiner mandatory courses?",
    c:"myLearning", w:"PRT",
    fb:"myLearning hosts and tracks all mandatory onboarding courses."},
-  {p:1, q:"Where do you raise an Internal Movement / transfer?",
+  {q:"Where do you raise an Internal Movement / transfer?",
    c:"myServices → 'Submit Job Information Changes'", w:"Smiles",
    fb:"Internal moves are raised in myServices under 'Submit Job Information Changes'."},
-
-  // ============================================================
-  // PRIORITY 2 — HIRING
-  // ============================================================
-  {p:2, q:"For a backfill, what MUST be confirmed first?",
+  {q:"For a backfill, what MUST be confirmed first?",
    c:"Resignation in myHR", w:"Candidate's notice period",
    fb:"Do NOT raise a replacement before resignation is confirmed in myHR."},
-  {p:2, q:"Interview feedback in iCIMS must be submitted within?",
+  {q:"Interview feedback in iCIMS must be submitted within?",
    c:"24 hours of interview", w:"1 week",
    fb:"Feedback in iCIMS is MANDATORY within 24 hours. Delay = hiring delay."},
-  {p:2, q:"Email-only feedback for an interview is?",
+  {q:"Email-only feedback for an interview is?",
    c:"Not accepted", w:"Accepted",
    fb:"Email-only feedback is NOT accepted — feedback must be in iCIMS."},
-  {p:2, q:"For a brand-new role, what must happen first?",
+  {q:"For a brand-new role, what must happen first?",
    c:"Headcount approval + JE", w:"Post directly on iCIMS",
    fb:"Headcount must be approved AND a Job Evaluation completed before raising a New Position hire."},
-  {p:2, q:"Are verbal headcount approvals enough?",
-   c:"No, formal needed", w:"Yes",
-   fb:"Verbal approvals are NOT sufficient. Formal documented approval is required."},
-  {p:2, q:"Backfill vs New Position — when is JE NOT needed?",
+  {q:"Backfill vs New Position — when is JE NOT needed?",
    c:"Like-for-like backfill (no scope change)", w:"Always needed",
    fb:"Like-for-like replacement of an existing levelled role with no scope change doesn't need a fresh JE."},
-  {p:2, q:"Typical TA turnaround for offer letter generation?",
+  {q:"Typical TA turnaround for offer letter generation?",
    c:"2–3 business days", w:"Same day",
    fb:"Total Rewards typically generates the offer letter in 2–3 business days."},
-  {p:2, q:"Can you verbally commit a compensation figure before ICC TR approval?",
-   c:"Never — legal risk", w:"Yes, if confident",
-   fb:"Verbal commitments create legal risk. Align with ICC Total Rewards FIRST."},
-  {p:2, q:"For an internal move, internal applicants must meet?",
+  {q:"For an internal move, internal applicants must meet?",
    c:"Eligibility criteria", w:"No criteria",
    fb:"Minimum tenure, no PIPs, ≤2 active applications, target ≤2 levels higher."},
-  {p:2, q:"Can you onboard someone before BGV clears?",
+  {q:"Can you onboard someone before BGV clears?",
    c:"No, wait", w:"Yes, proceed",
    fb:"BGV clearance is mandatory before Day 1."},
-
-  // ============================================================
-  // PRIORITY 2 — JOB EVALUATION
-  // ============================================================
-  {p:2, q:"How long before a JE draft auto-expires?",
+  {q:"How long before a JE draft auto-expires?",
    c:"19 days", w:"30 days",
    fb:"JE drafts auto-expire after 19 days if not submitted."},
-  {p:2, q:"Typical JE turnaround once submitted?",
+  {q:"Typical JE turnaround once submitted?",
    c:"2–3 weeks", w:"Same day",
    fb:"Total Rewards typically assigns the job level in 2–3 weeks."},
-  {p:2, q:"Is JE required for an in-role promotion?",
+  {q:"Is JE required for an in-role promotion?",
    c:"Yes, mandatory", w:"No",
    fb:"Any in-role promotion is a JE re-evaluation. It's the validation step."},
-  {p:2, q:"Is JE required for an annual merit increase?",
+  {q:"Is JE required for an annual merit increase?",
    c:"No — handled via PRT", w:"Yes",
    fb:"Merit increases run via PRT/Focal Point — no JE needed."},
-  {p:2, q:"Is JE required for In-Level Pay Change?",
+  {q:"Is JE required for In-Level Pay Change?",
    c:"No", w:"Yes",
    fb:"In-Level Pay Change does NOT need a JE — see In-Level Pay Change."},
-  {p:2, q:"Is JE required for a like-for-like backfill?",
+  {q:"Is JE required for a like-for-like backfill?",
    c:"No (if no scope change)", w:"Yes always",
    fb:"Like-for-like backfill of an existing levelled role doesn't need a JE."},
-  {p:2, q:"What makes a JE assessment go faster?",
-   c:"Strong evidence-based accountabilities", w:"Brief vague description",
-   fb:"Vague accountabilities lead to longer assessment times and possible rejection."},
-
-  // ============================================================
-  // PRIORITY 3 — DEVELOPMENT
-  // ============================================================
-  {p:3, q:"Recommended cadence for development conversations?",
-   c:"Quarterly minimum", w:"Once a year",
-   fb:"Hold development conversations at least quarterly — separate from performance check-ins."},
-  {p:3, q:"Should development conversations be combined with performance reviews?",
-   c:"No, keep separate", w:"Yes, combine them",
-   fb:"Keep development conversations SEPARATE from performance — they have different purposes."},
-  {p:3, q:"In a development conversation, you should?",
-   c:"Enable, not own", w:"Own the plan",
-   fb:"Your role is to enable. Encourage the employee to drive their own development."},
-  {p:3, q:"Where should agreed development actions be documented?",
-   c:"myP&D development plan", w:"On paper only",
-   fb:"Document in the employee's myP&D plan so actions are tracked, not lost."},
-  {p:3, q:"How often should talent cards be updated?",
-   c:"Quarterly", w:"Once at hire",
-   fb:"Encourage quarterly updates. Stale talent cards = invisible in succession planning."},
-  {p:3, q:"Who owns most talent card portlets?",
-   c:"The employee", w:"The manager",
-   fb:"The employee owns most portlets (career history, achievements, aspirations). Your role is to encourage & review."},
-  {p:3, q:"Can you update a team member's talent card on their behalf?",
-   c:"No — they own it", w:"Yes",
-   fb:"The employee owns their portlets. Encourage them to update — don't do it for them."},
-  {p:3, q:"What does ACE in ACE Worksheet stand for?",
+  {q:"What does ACE in ACE Worksheet stand for?",
    c:"Aspirations, Capabilities, Experiences", w:"Achieve, Compete, Excel",
    fb:"ACE = Aspirations, Capabilities, Experiences. Used for career conversations."},
-  {p:3, q:"How early should the ACE worksheet be shared with the team member?",
-   c:"At least one week before", w:"On the day of meeting",
-   fb:"Share at least one week before so the team member has time to reflect."},
-  {p:3, q:"Is ACE a rating tool?",
-   c:"No — conversation tool", w:"Yes",
-   fb:"ACE is a CONVERSATION tool, not a rating or a commitment device."},
-  {p:3, q:"Typical Opportunity Marketplace project commitment?",
-   c:"≤20% of bandwidth", w:"50%+",
-   fb:"Project commitment should typically not exceed 20% without formal approval."},
-  {p:3, q:"Before a team member commits to a Marketplace project, you should?",
-   c:"Be informed (transparency rule)", w:"Block it",
-   fb:"Discuss BEFORE the team member commits. Transparency rule."},
-
-  // ============================================================
-  // PRIORITY 3 — IN-ROLE PROMOTION
-  // ============================================================
-  {p:3, q:"In-Role Promotion needs growth in?",
+  {q:"In-Role Promotion needs growth in?",
    c:"Volume AND complexity", w:"Just volume",
-   fb:"Both volume AND complexity must have grown materially. 'More work alone' does NOT qualify."},
-  {p:3, q:"Is 'more work' alone enough for In-Role Promotion?",
-   c:"No", w:"Yes",
-   fb:"'More work alone' does NOT qualify. Complexity must also have increased."},
-  {p:3, q:"Is In-Role Promotion meant to reward strong annual performance?",
-   c:"No — use PRT for that", w:"Yes",
-   fb:"In-Role Promotion is for genuine role evolution — NOT to reward performance. Use PRT for that."},
-  {p:3, q:"What happens if In-Role Promotion JE shows no level change?",
-   c:"No promotion occurs", w:"Promotion still happens",
-   fb:"If JE shows no level change, no promotion happens. Set this expectation upfront."},
-  {p:3, q:"Eligibility band for In-Role Promotion in India?",
-   c:"Typically L01–LG3", w:"All levels",
-   fb:"Typically L01–LG3 in India."},
-  {p:3, q:"Before raising In-Role Promotion, you must?",
-   c:"Pre-align with HRBP", w:"Go direct",
-   fb:"Pre-alignment with HRBP is mandatory before raising the request."},
-
-  // ============================================================
-  // PRIORITY 3 — INTERNAL MOVEMENT
-  // ============================================================
-  {p:3, q:"Max levels above current role for internal application?",
-   c:"2 levels", w:"5 levels",
-   fb:"Target role must be no more than 2 levels higher than current."},
-  {p:3, q:"How long are internal roles typically posted before external slate?",
+   fb:"Both volume AND complexity must have grown materially."},
+  {q:"How long are internal roles typically posted before external slate?",
    c:"5 business days", w:"Same day",
    fb:"Internal roles are posted for 5 business days — internal applicants get fair first look."},
-  {p:3, q:"Will current manager be told when team member applies internally?",
-   c:"Yes — transparency rule", w:"No, confidential",
-   fb:"The current manager is notified — it's a transparency rule."},
-  {p:3, q:"Can you block a team member from applying internally?",
-   c:"No, never", w:"Yes if needed",
-   fb:"Blocking is against the talent philosophy and is escalated to HRBP if reported."},
-  {p:3, q:"Max active internal applications at one time?",
+  {q:"Max active internal applications at one time?",
    c:"2", w:"Unlimited",
    fb:"No more than 2 active internal applications at any time."},
-  {p:3, q:"Open PIP — can employee apply internally?",
-   c:"No", w:"Yes",
-   fb:"No open documented performance issues / PIPs allowed for internal applications."},
-  {p:3, q:"Minimum tenure in current role to apply internally?",
+  {q:"Minimum tenure in current role to apply internally?",
    c:"12–18 months (level-dependent)", w:"3 months",
    fb:"Minimum 12–18 months depending on level."},
-  {p:3, q:"For a transfer, who must complete actions?",
-   c:"Both sending & receiving managers", w:"Only sending",
-   fb:"BOTH sending and receiving managers must act. Transfer stalls if either is missed."},
-  {p:3, q:"Transfer payroll cutoff date each month?",
-   c:"15th", w:"Month-end",
-   fb:"15th is the HARD cutoff. After that, transfer effects next month."},
-  {p:3, q:"Does the receiving manager need to update myIDM access?",
-   c:"Yes", w:"No",
-   fb:"Yes — raise fresh myIDM access on the effective date."},
-
-  // ============================================================
-  // PRIORITY 3 — IN-LEVEL PAY CHANGE
-  // ============================================================
-  {p:3, q:"Minimum scope increase for In-Level Pay Change?",
-   c:"At least 30% permanent", w:"Any increase",
-   fb:"30% threshold is a HARD rule. Below this, the request is rejected."},
-  {p:3, q:"Must the responsibility increase be permanent or temporary?",
-   c:"Permanent only", w:"Either is fine",
-   fb:"The increase must be PERMANENT — not temporary project work."},
-  {p:3, q:"Does the job level change in In-Level Pay Change?",
-   c:"No — same level", w:"Yes",
-   fb:"This is NOT a promotion. The level stays the same; only pay is adjusted."},
-  {p:3, q:"Can In-Level Pay Change reward strong performance?",
-   c:"No — use PRT merit", w:"Yes",
-   fb:"NOT a substitute for performance recognition. Use the annual merit cycle in PRT."},
-  {p:3, q:"Eligibility band for In-Level Pay Change in India?",
-   c:"Typically L01–LG3", w:"All levels",
-   fb:"Typically L01–LG3 in India."},
-  {p:3, q:"In-Level Pay Change submission cutoff for same-month effect?",
-   c:"15th of month", w:"Month-end",
-   fb:"Submit before 15th of the month for same-month payroll effect."},
-  {p:3, q:"Before raising In-Level Pay Change, you must?",
-   c:"Align with HRBP", w:"Go direct",
-   fb:"Pre-alignment with HRBP and a written business case are mandatory."},
-
-  // ============================================================
-  // PRIORITY 4 — SMILES RECOGNITION
-  // ============================================================
-  {p:4, q:"Smiles recognition is powered by?",
+  {q:"Smiles recognition is powered by?",
    c:"Workhuman", w:"Workday",
    fb:"Smiles is powered by Workhuman."},
-  {p:4, q:"Who is eligible to receive Smiles recognition?",
+  {q:"Who is eligible to receive Smiles recognition?",
    c:"All full-time & part-time employees", w:"Only managers",
    fb:"All full-time and part-time employees are eligible recipients."},
-  {p:4, q:"Best style for a recognition message?",
-   c:"Specific & timely", w:"Generic 'great job'",
-   fb:"Specific, timely, and frequent. Generic messages have low impact."},
-  {p:4, q:"Can you use Smiles to soften corrective feedback?",
-   c:"No, never", w:"Yes",
-   fb:"Do NOT use Smiles for performance management or to soften corrective feedback."},
-  {p:4, q:"Should the same person get recognized every week?",
-   c:"No, spread it fairly", w:"Yes",
-   fb:"Avoid favouring the same individual. Spread recognition fairly."},
-  {p:4, q:"Smiles recognition types?",
-   c:"Spotlight, Life Event, Milestone", w:"Only Spotlight",
-   fb:"Three types: Spotlight, Life Event, and Milestone recognition."},
-  {p:4, q:"Format for strong Quarterly Award nominations?",
+  {q:"Format for strong Quarterly Award nominations?",
    c:"STAR (Situation-Task-Action-Result)", w:"Bullet list of duties",
    fb:"Use STAR format. Vague nominations rarely win."},
-  {p:4, q:"What should a recognition message include?",
-   c:"What they did + the impact", w:"Just 'thanks'",
-   fb:"Mention WHAT they did and the IMPACT it had. That's what makes recognition land."},
 ];
 
-// Sort by priority so tools surface first, then hiring/JE, then development & moves, then Smiles
-// Shuffle within priority groups so order varies each game.
-// Tools always first, then hiring/JE, then development/moves, then Smiles.
-function shuffleQuestionsByPriority(){
-  const groups = {};
-  QUESTIONS.forEach(q => {
-    if(!groups[q.p]) groups[q.p] = [];
-    groups[q.p].push(q);
-  });
-  Object.values(groups).forEach(group => {
-    for(let i = group.length - 1; i > 0; i--){
-      const j = Math.floor(Math.random() * (i + 1));
-      [group[i], group[j]] = [group[j], group[i]];
-    }
-  });
-  QUESTIONS.length = 0;
-  Object.keys(groups).sort((a,b)=>parseInt(a)-parseInt(b)).forEach(p => {
-    QUESTIONS.push(...groups[p]);
-  });
+// Shuffle all questions on every new game so order varies each play.
+function shuffleQuestions(){
+  for(let i = QUESTIONS.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [QUESTIONS[i], QUESTIONS[j]] = [QUESTIONS[j], QUESTIONS[i]];
+  }
 }
-shuffleQuestionsByPriority();
+shuffleQuestions();
 
 // ---------- CANVAS ----------
 const canvas = document.getElementById('game');
@@ -932,9 +806,12 @@ const state = {
   nextQuestionZ:200,
   nextObstacleZ:240,
   currentQuestion:null,
-  questionIdx:0,       // walk through QUESTIONS in priority order
+  questionIdx:0,       // walk through QUESTIONS
   questionResolved:false,
   awaitingAnswer:false, // when true, game freezes for player to read & answer
+  timerSeconds:10,
+  timerTotal:10,
+  timerInterval:null,
   bestDistance: parseInt(localStorage.getItem('mgrrun_best') || '0'),
   shake:0,
   invuln:0
@@ -996,12 +873,10 @@ function spawnObstacle(){
 }
 
 function spawnQuestionFork(){
-  // Use priority-sorted list, but with some randomization within same priority
   const q = QUESTIONS[state.questionIdx % QUESTIONS.length];
   state.questionIdx++;
   const correctOnLeft = Math.random() < 0.5;
   state.currentQuestion = {
-    // Place signs close enough to be large and readable on screen
     z:25,
     question:q.q,
     leftAns:correctOnLeft ? q.c : q.w,
@@ -1013,11 +888,71 @@ function spawnQuestionFork(){
   document.getElementById('qText').textContent = q.q;
   document.getElementById('qBanner').classList.add('show');
   state.questionResolved = false;
-  // FREEZE the run while the question is up. The player picks a lane (left or right)
-  // and the question resolves when they reach that side.
   state.awaitingAnswer = true;
-  // Force player back to center so they must actively choose a side.
   state.targetLane = 1;
+
+  // 10-second timer
+  startQuestionTimer(10);
+}
+
+// ---------- 10-SECOND TIMER ----------
+function startQuestionTimer(seconds){
+  cancelQuestionTimer();
+  state.timerSeconds = seconds;
+  state.timerTotal = seconds;
+  updateTimerUI();
+  state.timerInterval = setInterval(()=>{
+    state.timerSeconds--;
+    updateTimerUI();
+    if(state.timerSeconds <= 0){
+      cancelQuestionTimer();
+      handleTimerExpired();
+    }
+  }, 1000);
+}
+
+function cancelQuestionTimer(){
+  if(state.timerInterval){
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+}
+
+function updateTimerUI(){
+  const num = document.getElementById('qTimerNum');
+  const fill = document.getElementById('qTimerFill');
+  const tw = document.getElementById('qTimer');
+  if(!num || !fill || !tw) return;
+  num.textContent = Math.max(0, state.timerSeconds);
+  // Stroke dashoffset: full circle circumference 2*pi*15 ≈ 94.25
+  const circ = 94.25;
+  const pct = state.timerSeconds / state.timerTotal;
+  fill.style.strokeDashoffset = circ * (1 - pct);
+  tw.classList.remove('warn', 'danger');
+  if(state.timerSeconds <= 3) tw.classList.add('danger');
+  else if(state.timerSeconds <= 6) tw.classList.add('warn');
+}
+
+function handleTimerExpired(){
+  if(!state.currentQuestion || state.currentQuestion.resolved) return;
+  state.currentQuestion.resolved = true;
+  document.getElementById('qBanner').classList.remove('show');
+  // Time's up — penalty as wrong answer
+  state.lives--;
+  state.score = Math.max(0, state.score - 50);
+  showToast(`⏰ Time's up! ${state.currentQuestion.fb}`, 'red');
+  flashScreen('red');
+  state.shake = 8;
+  state.invuln = 60;
+  updateHUD();
+  setTimeout(()=>{
+    state.awaitingAnswer = false;
+    state.currentQuestion = null;
+    state.targetLane = 1;
+  }, 1400);
+  if(state.lives <= 0){
+    setTimeout(()=>endGame('Time ran out', "Watch the clock on the next one"), 350);
+  }
 }
 
 // ---------- INPUT ----------
@@ -1724,6 +1659,7 @@ function update(dt){
     if(!state.currentQuestion.resolved){
       const settled = Math.abs(state.laneX - LANE_X[state.targetLane]) < 0.01;
       if(settled && (state.targetLane === 0 || state.targetLane === 2)){
+        cancelQuestionTimer();
         resolveQuestion();
         // Give player a moment to read feedback, then resume
         setTimeout(()=>{
@@ -1769,9 +1705,15 @@ function update(dt){
   state.items = state.items.filter(it => it.z > -35);
 
   state.nextQuestionZ -= dz;
-  // BUFFER: When a question is imminent (within ~100 units of spawning),
-  // stop spawning new coins and obstacles so the road clears naturally.
-  const questionImminent = state.nextQuestionZ < 100;
+  // BUFFER: When a question is imminent (within ~200 units of spawning),
+  // stop spawning new coins and obstacles so the road is fully clear before the question.
+  const questionImminent = state.nextQuestionZ < 200;
+  // When VERY close (within ~80 units), also remove any obstacles still on the road
+  // so the player doesn't crash right before the freeze. Coins are also cleared so
+  // nothing competes with the upcoming question.
+  if(state.nextQuestionZ < 80){
+    state.items = state.items.filter(it => it.type !== 'obstacle' && it.type !== 'coin');
+  }
 
   state.nextCoinZ -= dz;
   if(state.nextCoinZ <= 0 && !questionImminent){
@@ -1782,7 +1724,7 @@ function update(dt){
   if(state.nextObstacleZ <= 0 && !questionImminent){
     const tooClose = state.items.some(it => Math.abs(it.z - 350) < 60);
     if(!tooClose) spawnObstacle();
-    // More frequent obstacles for added challenge
+    // More frequent obstacles for added challenge during normal running
     state.nextObstacleZ = 180 + Math.random()*80;
   }
   if(state.nextQuestionZ <= 0){
@@ -1867,7 +1809,8 @@ function startGame(){
   state.currentQuestion = null;
   state.questionIdx = 0;
   state.awaitingAnswer = false;
-  shuffleQuestionsByPriority(); // fresh order each game
+  cancelQuestionTimer();
+  shuffleQuestions(); // fresh random order each game
   state.invuln = 0; state.shake = 0;
   updateHUD();
   lastT = performance.now();
